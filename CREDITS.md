@@ -16,7 +16,7 @@ Fonts: https://openfontlicense.org
 
 ## Not included (install separately, each has its own license)
 
-- Demo presenter art from brewed-ops/talking-explainer (see `explainer/talking-explainer/assets/mascot/README.md`)
+- Demo presenter art (not used; make your own mascot with `CiriaQ-mascot-prompts.md`)
 - FFmpeg, faster-whisper, Node.js, Google Chrome
 - HyperFrames, Remotion (has its own company license), Herk Edit Kit, Claude YouTube Editor
 

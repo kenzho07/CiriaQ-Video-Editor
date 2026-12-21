@@ -104,6 +104,7 @@ python ~/.claude/skills/ciriaq-video-editor/scripts/featured.py --selftest
 ```bash
 node ~/.claude/skills/ciriaq-video-editor/explainer/explainer-kit/scripts/setup-check.mjs
 ```
+Kailangan mo rin ng **sarili mong mascot**. Sundin ang [`CiriaQ-mascot-prompts.md`](CiriaQ-mascot-prompts.md) (gagawin sa ChatGPT, mga 15 minuto).
 
 ---
 
@@ -161,7 +162,7 @@ Ipakita muna ang script, tapos ang storyboard bago mag-build.
 | Caption at tags lang | `Gawan mo ng maikling caption at 7 tags ang video na ito` |
 | Background music | `Gawan mo ng corporate na background music, 60 segundo` |
 | Color grade | `Lagyan mo ng cinematic teal-orange grade ang raw/travel.mp4` |
-| Sariling mascot | `Gusto kong gumawa ng sarili kong talking mascot` |
+| Sariling mascot | Sundin ang [`CiriaQ-mascot-prompts.md`](CiriaQ-mascot-prompts.md), tapos: `Gawin mong talking mascot ang mascot/poses.png, faces.png at fx.png` |
 | Brand profile | `I-setup natin ang profile ko para sa talking explainer` (logo, kulay, CTA) |
 | YouTube na format | `I-edit mo ang raw/video.mp4 para sa YouTube 16:9` |
 
@@ -240,16 +241,14 @@ Hindi. Read-only ang `raw/`. Lahat ng output ay nasa `output/` at `thumbnail/`, 
 **Paano kung ayaw kong 9:16?**
 Sabihin mo lang ang "para sa YouTube 16:9" o "square 1:1".
 
-**Saan ko kukunin ang demo mascot?**
-Hindi ito kasama dito. Kunin ang `assets/mascot/` sa [brewed-ops/talking-explainer](https://github.com/brewed-ops/talking-explainer), o gumawa ng sarili mong mascot gamit ang `explainer/explainer-kit/references/mascot-sheet-prompt.md`.
+**Paano ako magkakaroon ng sariling mascot?**
+Gawin mo ito sa ChatGPT gamit ang [`CiriaQ-mascot-prompts.md`](CiriaQ-mascot-prompts.md): tatlong prompt (poses, faces at effects), tapos ibigay mo kay Claude ang 3 larawan. Siya na ang bahala sa paghiwa, pagkurap at lip sync. Puwede mo pang gawing cartoon ang sarili mong litrato.
 
 ---
 
 ## 📜 Credits at license
 
 - **MIT License** © CiriaQ Technologies. Tingnan ang [`LICENSE`](LICENSE).
-- Ang `explainer/` ay hango sa [talking-explainer](https://github.com/brewed-ops/talking-explainer) ni **Kenneth Villar** (MIT). Salamat, Kenneth! 🙏
-- Lucide icons (ISC), at ang mga font na Geist, Montserrat at Poppins (SIL OFL 1.1)
-- Buong listahan: [`CREDITS.md`](CREDITS.md)
+- Mga open-source na bahagi at ang mga license nila: [`CREDITS.md`](CREDITS.md)
 
 **Built by CiriaQ Technologies with Claude.**

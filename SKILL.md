@@ -208,8 +208,8 @@ When the user asks for a talking explainer / talking mascot / their own talking 
 - **Portrait by default** (§9:16 vertical). **After the render (last steps, unasked):** the 9:16 cover with
   `scripts/featured.py --portrait` (§Thumbnail), then the short caption + 7 tags (§Social caption); hand all three
   over together. Token budget: 60-90s scripts, 8-10 scenes, 3 scenes per worker, review contact sheets sparingly.
-- Demo presenter art is Kenneth Villar's and is NOT bundled: copy `assets/mascot/` from brewed-ops/talking-explainer
-  into `explainer/talking-explainer/assets/mascot/`, or make your own character:
+- No demo presenter is bundled: the user makes their own with `CiriaQ-mascot-prompts.md` (repo root; ChatGPT,
+  3 sheets, every head front-facing) - full reference:
   The user's own character: `explainer/explainer-kit/references/mascot-sheet-prompt.md` (blink-fit needs `torch`).
 - **Your own mascot** lives in `~/.talking-explainer/profile/mascot-talking/`. Fit that worked for a front-facing sheet:
   `blink-fit.py <dir> --band 0.36,0.57 --scales 0.22,0.95 --min-score 0.6` then `mouth-fit.py <dir> --band 0.36,0.57 --min-score 0.6`.
