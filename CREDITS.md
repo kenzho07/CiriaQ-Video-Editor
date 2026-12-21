@@ -1,6 +1,6 @@
 # Credits
 
-CiriaQ Video Editor is built by **kenzho07 (Heartcoded Tutorial)** with Claude (Anthropic).
+CiriaQ Video Editor is built by **CiriaQ Technologies** with Claude (Anthropic).
 
 ## Third-party work included here
 
