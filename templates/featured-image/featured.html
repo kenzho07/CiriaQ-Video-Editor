@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- CiriaQ featured image / thumbnail template. Filled by scripts/featured.py - {{...}} are replaced there. -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Geist; src: url({{FONT}}) format("woff2"); font-weight: 100 900; }
+* { margin: 0; box-sizing: border-box; }
+html, body { width: 1280px; height: 720px; overflow: hidden; }
+body { font-family: Geist, sans-serif; color: #fff; position: relative;
+  background: radial-gradient(900px 620px at 250px 420px, {{BG_GLOW}} 0%, {{BG}} 55%, #050913 100%); }
+.grid { position: absolute; inset: 0; opacity: .14;
+  background-image: linear-gradient(#3b5b8f 1px, transparent 1px), linear-gradient(90deg, #3b5b8f 1px, transparent 1px);
+  background-size: 48px 48px; mask-image: linear-gradient(90deg, #000 0%, transparent 70%); }
+.glow { position: absolute; left: -40px; top: 120px; width: 540px; height: 540px; border-radius: 50%;
+  background: radial-gradient(circle, {{ACCENT_A55}} 0%, {{ACCENT_A12}} 45%, transparent 70%); }
+/* cutout hero (mascot / person PNG): big, head near the top, body cropped by the frame */
+.hero { position: absolute; left: 0; top: 40px; height: 1150px;
+  filter: drop-shadow(0 18px 30px rgba(0,0,0,.55)) drop-shadow(0 0 2px rgba(255,255,255,.6)); }
+/* video-frame hero: fills the left half and fades into the background */
+.hero.frame { top: 0; height: 720px; width: 620px; object-fit: cover; filter: saturate(1.3) contrast(1.12);
+  mask-image: linear-gradient(90deg, #000 60%, transparent 100%); }
+.col { position: absolute; left: 470px; right: 30px; top: 162px; }
+.hook { font-size: 46px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; text-shadow: 0 4px 0 rgba(0,0,0,.5); }
+.hook b { color: #4cd3ff; }
+.word { margin-top: 14px; font-size: {{WORD_PX}}px; font-weight: 900; letter-spacing: -.045em; line-height: .9;
+  text-shadow: 0 6px 0 rgba(0,0,0,.55); white-space: nowrap; }
+/* sanctioned: thumbnails are deliberately louder than the in-video brand (thumbnail skill: loud-vs-calm) */
+.word span { display: block; color: {{ACCENT}}; text-shadow: 0 6px 0 rgba(0,0,0,.55), 0 0 36px {{ACCENT_A55}}; }
+.bar { margin-top: 14px; height: 10px; width: 100%; border-radius: 5px;
+  background: linear-gradient(90deg, #F56300 0%, #F56300 30%, {{ACCENT}} 70%, {{ACCENT}} 100%); }
+.strip { margin-top: 28px; display: flex; align-items: center; gap: 14px; }
+.chip { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 16px;
+  font-size: 32px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.chip svg { width: 34px; height: 34px; flex: none; }
+.old { background: rgba(245,99,0,.16); border: 3px solid #F56300; color: #FFB27A; }
+.new { background: {{ACCENT}}; color: #06210F; box-shadow: 0 0 34px {{ACCENT_A55}}; }
+.arrow { width: 44px; height: 44px; color: #fff; flex: none; }
+.logo { position: absolute; right: 26px; top: 22px; width: 92px; height: 92px; border-radius: 50%; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+</style></head>
+<body>
+<div class="grid"></div>
+<div class="glow"></div>
+<img class="hero {{HERO_CLASS}}" src="{{HERO}}" alt="">
+{{LOGO_TAG}}
+<div class="col">
+  <div class="hook">{{HOOK}}</div>
+  <div class="word">{{TOP}}<span>{{BOTTOM}}</span></div>
+  <div class="bar"></div>
+  {{STRIP}}
+</div>
+</body></html>
