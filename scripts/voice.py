@@ -65,13 +65,20 @@ def align(x, y):
     return np.pad(y, (0, max(0, len(x) - len(y))))[:len(x)], d
 
 
+def speech_level(live):
+    """Level of loud speech in dB, also when the file is mostly silence or background noise."""
+    top = np.percentile(live, 99) if len(live) else -200
+    if top < -70 or top - np.percentile(live, 5) < 6:  # nothing in there, or one even noise
+        sys.exit("no voice found in this file")
+    talk = live[live > top - 20]
+    return float(np.percentile(live if len(talk) > 0.3 * len(live) else talk, 90))
+
+
 def studio(x):
     hot = float(np.abs(x).max()) > 1.0
     _, lv = blocks(x)
     live = lv[lv > -100]
-    if not len(live) or np.percentile(live, 90) < -70:
-        sys.exit("no voice found in this file")
-    x = x * 10 ** ((SPEECH - np.percentile(live, 90)) / 20)
+    x = x * 10 ** ((SPEECH - speech_level(live)) / 20)
     _, lv = blocks(x)
     noise = float(np.percentile(lv[lv > -100], 5))
     chain = ["highpass=f=70"]
@@ -125,6 +132,15 @@ def selftest():
     assert abs(start(y) - start(voice)) < 0.02, (start(voice), start(y))
     _, quiet = studio((voice + 1e-4 * rng.standard_normal(len(t))).astype(np.float32))
     assert quiet["noise"] < -48 and not quiet["hum"], quiet
+    long = 1e-3 * rng.standard_normal(60 * SR)  # 3 s of voice in a 60 s file: the noise must not become the "voice"
+    long[20 * SR:23 * SR] += voice[SR:4 * SR]
+    y2, _ = studio(long.astype(np.float32))
+    assert (y2[40 * SR:50 * SR] ** 2).mean() < 1e-4 * (y2[20 * SR:23 * SR] ** 2).mean()
+    try:
+        studio((0.05 * rng.standard_normal(5 * SR)).astype(np.float32))
+        raise AssertionError("noise was taken for a voice")
+    except SystemExit:
+        pass
     with tempfile.TemporaryDirectory() as d:
         save(y, None, Path(d) / "a.mp3")
         assert abs(len(decode(Path(d) / "a.mp3")) - len(y)) < 0.1 * SR

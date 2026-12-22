@@ -39,7 +39,7 @@ Different resolutions/fps → normalize each first: `-vf "scale=1080:1920:force_
 
 **Keep several ranges in one pass:**
 ```bash
-ffmpeg -i in.mp4 -vf "select='between(t,0,4.2)+between(t,6,11.5)',setpts=N/FRAME_RATE/TB" -af "aselect='between(t,0,4.2)+between(t,6,11.5)',asetpts=N/SR/TB" out.mp4
+ffmpeg -i in.mp4 -vf "select='between(t,0,4.2)+between(t,6,11.5)',setpts=N/FRAME_RATE/TB" -af "asetnsamples=48,aselect='between(t,0,4.2)+between(t,6,11.5)',asetpts=N/SR/TB" out.mp4
 ```
 
 ## Motion
