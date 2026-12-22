@@ -70,12 +70,13 @@ Don't compete with the evolution. Become the evolution. Maging DEVEVOLUTIONIST k
 | [Claude Code](https://claude.com/claude-code) | Dito tumatakbo ang skill | Desktop app o `npm install -g @anthropic-ai/claude-code` |
 | [FFmpeg](https://ffmpeg.org) 6+ | Pag-edit ng video at audio | `winget install Gyan.FFmpeg` |
 | Python 3.10+ | Mga script sa `scripts/` | [python.org](https://python.org) |
-| Node.js 18+ | Talking explainer | [nodejs.org](https://nodejs.org) |
+| Node.js 20+ | Talking explainer | [nodejs.org](https://nodejs.org) |
 | Google Chrome | Pag-render ng cover at explainer | [google.com/chrome](https://google.com/chrome) |
-| faster-whisper | Captions at transcription | `pip install faster-whisper` |
+| Mga Python package | Captions, audio, cover at mascot | `python -m pip install faster-whisper numpy pillow scipy` |
 
-> 💡 **Python 3.15:** kapag pumalya ang `pip install faster-whisper`, gamitin ito:
-> `pip install --no-deps faster-whisper` at `pip install ctranslate2 huggingface-hub tokenizers av tqdm numpy`
+> 💡 **Naka-Python 3.15 ka?** Hindi pa kaya ang command sa itaas (matagal ito bago pumalya). Ito ang patakbuhin, sunod-sunod:
+> 1. `python -m pip install --no-deps faster-whisper`
+> 2. `python -m pip install ctranslate2 huggingface-hub tokenizers av tqdm numpy pillow scipy`
 
 ---
 
@@ -102,16 +103,17 @@ C:\Videos\
 
 **3. Buksan ang Claude Code sa workspace folder na iyon.** Kusang naglo-load ang skill kapag may sinabi kang tungkol sa video.
 
-**4. (Opsyonal) Subukan kung gumagana:**
-```bash
-python ~/.claude/skills/ciriaq-video-editor/scripts/jumpcut.py --selftest
-python ~/.claude/skills/ciriaq-video-editor/scripts/featured.py --selftest
+**4. (Opsyonal) Subukan kung gumagana.** Dapat lumabas ang `selftest ok` sa bawat isa:
+```powershell
+python "$HOME/.claude/skills/ciriaq-video-editor/scripts/jumpcut.py" --selftest
+python "$HOME/.claude/skills/ciriaq-video-editor/scripts/featured.py" --selftest
 ```
 
 **5. (Para sa talking explainer lang):**
-```bash
-node ~/.claude/skills/ciriaq-video-editor/explainer/explainer-kit/scripts/setup-check.mjs
+```powershell
+node "$HOME/.claude/skills/ciriaq-video-editor/explainer/explainer-kit/scripts/setup-check.mjs"
 ```
+Sasabihin nito kung may kulang pa at kung anong command ang mag-i-install.
 Kailangan mo rin ng **sarili mong mascot**. Sundin ang [`CiriaQ-mascot-prompts.md`](CiriaQ-mascot-prompts.md) (gagawin sa ChatGPT, mga 15 minuto).
 
 ---

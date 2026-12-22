@@ -35,14 +35,14 @@ The user approved `output/1_promo_youtube_v2.mp4` as the standard for every edit
 
 ```bash
 ffmpeg -version | head -1      # needs ffmpeg 6+ ; if missing: winget install Gyan.FFmpeg (ask user first)
-python -c "import faster_whisper" 2>/dev/null && echo whisper-ok   # only needed for auto captions: pip install faster-whisper
+python -c "import numpy, PIL, scipy, faster_whisper" && echo python-ok   # missing: python -m pip install faster-whisper numpy pillow scipy
 ```
 
 If a tool is missing, tell the user the exact install command and ask before installing.
 
 Known Windows setup notes:
 - ffmpeg via winget (`winget install Gyan.FFmpeg`). If `ffmpeg` isn't on PATH in the current shell (it only takes effect in new shells), prepend its `bin` folder (under `%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg_...`).
-- On Python 3.15, plain `pip install faster-whisper` fails because there is no onnxruntime wheel yet. Install it with `pip install --no-deps faster-whisper` plus `pip install ctranslate2 huggingface-hub tokenizers av tqdm numpy`. captions.py decodes audio with ffmpeg itself and skips the VAD filter when onnxruntime is missing.
+- On Python 3.15, plain `pip install faster-whisper` fails because there is no onnxruntime wheel yet. Install it with `pip install --no-deps faster-whisper` plus `pip install ctranslate2 huggingface-hub tokenizers av tqdm numpy pillow scipy`. captions.py decodes audio with ffmpeg itself and skips the VAD filter when onnxruntime is missing.
 - captions.py runs on CPU by default (fast enough for clips under 10 min with `small`). `--device cuda` needs `pip install nvidia-cublas-cu12 nvidia-cudnn-cu12`.
 - Set `HF_HUB_DISABLE_SYMLINKS_WARNING=1` to silence the Hugging Face cache warning. The first run of each whisper model downloads it once.
 
