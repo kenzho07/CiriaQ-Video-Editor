@@ -180,7 +180,8 @@ def make(script, out, voice, model, key, spend=None, redo=()):
         joined = np.concatenate(pcm)
         whole = Path(d) / "whole.mp3"
         encode(joined, whole)
-        spans = plan(detect_silences(str(whole), -42, 0.25), len(joined) / SR, 0.25, GAP, 0.3)
+        # -36: a cloned voice has breath and room sound at about -46 between words, peaks near -37
+        spans = plan(detect_silences(str(whole), -36, 0.25), len(joined) / SR, 0.25, GAP, 0.3)
     voice_out = render(joined, spans)
     encode(voice_out, out / "vo.mp3")
     if untimed:  # the voice is paid for: keep it, but never write wrong word times
@@ -219,7 +220,7 @@ def main():
     p.add_argument("--spend", type=int, help="most credits the user approved")
     p.add_argument("--redo", type=int, nargs="+", default=[], help="paragraph numbers to say again")
     p.add_argument("--voice", help="another voice ID")
-    p.add_argument("--model", default="eleven_multilingual_v2")
+    p.add_argument("--model", default="eleven_v4")
     a = p.parse_args()
     cfg = json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {}
     voice = a.voice or cfg.get("voice", "")
