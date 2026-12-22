@@ -1,7 +1,7 @@
 """Word-level transcript of a narration (or any recording) with faster-whisper, CPU int8.
 
 usage: <py> <skill>/scripts/transcribe.py <audio-or-video> <out_dir> [--lang en] [--model medium] [--prompt "names, jargon"]
-Writes <out_dir>/vo-words.json ([{s, e, text, words:[{w, s, e}]}]) and <out_dir>/vo-transcript.txt.
+Writes <out_dir>/vo-words.json ([{s, e, text, words:[{w, s, e, p}]}]) and <out_dir>/vo-transcript.txt.
 --lang is a Whisper language code (en, tl, es...; "tl" also handles Taglish). --prompt seeds spelling of names/jargon.
 ~1.3x realtime for 'medium' on 12 CPU cores; 82s of narration takes ~2 min.
 """
@@ -33,7 +33,7 @@ rows = []
 with open(out / "vo-transcript.txt", "w", encoding="utf-8") as f:
     for s in segs:
         rows.append({"s": round(s.start, 2), "e": round(s.end, 2), "text": s.text.strip(),
-                     "words": [{"w": w.word, "s": round(w.start, 2), "e": round(w.end, 2)} for w in (s.words or [])]})
+                     "words": [{"w": w.word, "s": round(w.start, 2), "e": round(w.end, 2), "p": round(w.probability, 2)} for w in (s.words or [])]})
         f.write(f"[{s.start:7.2f}] {s.text.strip()}\n")
 (out / "vo-words.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
 print(f"{len(rows)} segments in {time.time() - t0:.0f}s -> {out / 'vo-words.json'}")

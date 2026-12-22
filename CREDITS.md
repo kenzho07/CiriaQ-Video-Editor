@@ -6,7 +6,7 @@ CiriaQ Video Editor is built by **CiriaQ Technologies** with Claude (Anthropic).
 
 | Part | Author | License |
 |---|---|---|
-| `explainer/` (talking-explainer, explainer-kit, spatial-film), modified: Lucide icons instead of Solar, tighter dead-air cut, portrait notes | Kenneth Villar, [brewed-ops/talking-explainer](https://github.com/brewed-ops/talking-explainer) | MIT (`explainer/LICENSE`) |
+| `explainer/` (talking-explainer, explainer-kit, spatial-film), modified: Lucide icons instead of Solar, tighter dead-air cut, portrait notes, Hype Mode acting, scene templates, red captions, word check and pre-render check | Kenneth Villar, [brewed-ops/talking-explainer](https://github.com/brewed-ops/talking-explainer) | MIT (`explainer/LICENSE`) |
 | Lucide icons (used by the explainer) | [Lucide contributors](https://lucide.dev) | ISC |
 | Geist and Geist Mono fonts | Vercel | SIL Open Font License 1.1 |
 | Montserrat font | The Montserrat Project Authors | SIL Open Font License 1.1 |

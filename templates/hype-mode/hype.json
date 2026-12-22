@@ -1,0 +1,86 @@
+[
+ {
+  "at": 0,
+  "mood": "enter"
+ },
+ {
+  "at": 0.95,
+  "mood": "closeup",
+  "hold": 1.5
+ },
+ {
+  "at": 3.72,
+  "mood": "no"
+ },
+ {
+  "at": 5.2,
+  "mood": "flex",
+  "hold": 0.7
+ },
+ {
+  "at": 6.6,
+  "mood": "wink",
+  "hold": 0.35
+ },
+ {
+  "at": 8.6,
+  "mood": "point",
+  "hold": 0.4
+ },
+ {
+  "at": 10.05,
+  "mood": "think",
+  "hold": 0.7
+ },
+ {
+  "at": 11.35,
+  "mood": "shock",
+  "sfx": "bonk"
+ },
+ {
+  "at": 12.18,
+  "mood": "tired",
+  "hold": 0.5
+ },
+ {
+  "at": 13.6,
+  "mood": "shock",
+  "shake": true
+ },
+ {
+  "at": 15.27,
+  "mood": "no"
+ },
+ {
+  "at": 16.3,
+  "mood": "angry"
+ },
+ {
+  "at": 17.95,
+  "mood": "idea"
+ },
+ {
+  "at": 19.3,
+  "mood": "win"
+ },
+ {
+  "at": 20.7,
+  "mood": "point",
+  "hold": 0.5
+ },
+ {
+  "at": 22.35,
+  "mood": "tired",
+  "hold": 0.2
+ },
+ {
+  "at": 23.5,
+  "mood": "flex",
+  "hold": 0.6
+ },
+ {
+  "at": 25.55,
+  "mood": "tired",
+  "hold": 0.4
+ }
+]

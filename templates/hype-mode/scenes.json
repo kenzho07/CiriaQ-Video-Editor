@@ -1,0 +1,122 @@
+{
+ "s01-employee": {
+  "template": "hero",
+  "headline": [
+   [
+    "What if you had an",
+    0.12
+   ],
+   "/",
+   [
+    "AI employee?",
+    0.9,
+    "wh"
+   ]
+  ],
+  "items": [
+   {
+    "icon": "bot",
+    "at": 3.3
+   },
+   {
+    "icon": "moon",
+    "label": "Works while you rest",
+    "at": 3.9,
+    "tone": "wh"
+   }
+  ],
+  "zoom": 4.0,
+  "emph": [
+   6.2,
+   1
+  ]
+ },
+ "s02-ask": {
+  "template": "chat",
+  "title": "AI chat",
+  "headline": [
+   [
+    "Most people",
+    8.0
+   ],
+   "/",
+   [
+    "just",
+    8.7
+   ],
+   [
+    "ask",
+    10.1,
+    "api"
+   ]
+  ],
+  "items": [
+   {
+    "icon": "circle-help",
+    "label": "Ask a question",
+    "at": 10.1
+   },
+   {
+    "icon": "lightbulb",
+    "label": "Explain this",
+    "at": 11.1
+   },
+   {
+    "icon": "code",
+    "label": "Write code",
+    "at": 12.2
+   },
+   {
+    "icon": "bot",
+    "label": "Let me do it",
+    "at": 18.3,
+    "side": "left"
+   }
+  ],
+  "zoom": 14.5,
+  "emph": [
+   19.3,
+   3
+  ]
+ },
+ "s03-versus": {
+  "template": "versus",
+  "headline": [
+   [
+    "Chatbot",
+    22.4,
+    "api"
+   ],
+   [
+    "vs",
+    22.9
+   ],
+   "/",
+   [
+    "AI agent",
+    23.5,
+    "wh"
+   ]
+  ],
+  "items": [
+   {
+    "icon": "message-circle",
+    "label": "Chatbot",
+    "at": 22.4,
+    "done": 25.7,
+    "note": "Gives an/answer",
+    "tone": "api"
+   },
+   {
+    "icon": "bot",
+    "label": "AI agent",
+    "at": 23.5,
+    "tone": "wh"
+   }
+  ],
+  "emph": [
+   24.1,
+   1
+  ]
+ }
+}

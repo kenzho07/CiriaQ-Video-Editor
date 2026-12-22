@@ -8,6 +8,11 @@ Isang **Claude Code skill** na ginagawang pro-level na video ang raw recording m
 
 ## 📸 Mga halimbawang output
 
+### 🔥 HYPE MODE: mascot na umaarte
+May 14 na mood ang mascot. Bawat isa ay may sariling ekspresyon, malaking galaw, comic effect at cartoon na tunog, at tumatama ito sa mismong salita. May pulang captions din sa tabi niya.
+
+![Mga ekspresyon sa Hype Mode](templates/hype-mode/look.png)
+
 ### Talking explainer sa 9:16 (TikTok / Reels / Shorts)
 Mga frame mula sa *DEVEVOLUTIONIST*, isang 3-minutong explainer na buong ginawa ng skill na ito. Ang mascot ay nagsasalita at nag-iiba ng pose ayon sa sinasabi, at sumasabay ang mga animation sa bawat salita.
 
@@ -42,10 +47,12 @@ Don't compete with the evolution. Become the evolution. Maging DEVEVOLUTIONIST k
 | 💬 **Captions** | Word-by-word, animated, sa Tagalog, English o Taglish (faster-whisper, offline) |
 | 🎞️ **Effects** | Punch-in zoom, camera shake, speed ramp, flash, whip at glitch transitions, beat-synced cuts |
 | 🎨 **Kulay** | Color grade, LUT, cinematic, teal-orange, film grain, vignette |
-| 🎵 **Audio** | Sariling background music na walang copyright, 15 SFX, voice cleanup, ducking, -14 LUFS |
+| 🎵 **Audio** | Sariling background music na walang copyright, 28 SFX, voice cleanup, ducking, -14 LUFS |
 | 🧑‍🏫 **Talking explainer** | Mascot na may lip sync (6 na hugis ng bibig), kumukurap, nagpo-pose, may kinetic text at sarili mong brand |
+| 🔥 **Hype Mode** | 14 na mood ng mascot: gulat, pagod, galit, idea, panalo at iba pa, may kasamang galaw, effect at tunog |
+| 🔴 **Pulang captions** | Kusang naiiba ang kulay at lumalaki ang salitang binibigkas, sa tabi ng mascot |
 | 📱 **Format** | **9:16 (1080×1920) ang default.** 16:9 o 1:1 kapag hiningi mo |
-| 🖼️ **Cover** | Awtomatikong 9:16 cover (o 16:9 thumbnail) |
+| 🖼️ **Cover** | Awtomatikong 9:16 cover (o 16:9 thumbnail), may 3 pagpipilian sa talking explainer, at sariling folder bawat video |
 | 📝 **Caption** | Awtomatikong maikling caption at eksaktong 7 hashtags |
 
 **Bawat tapos na video ay laging may tatlong output:**
@@ -89,7 +96,7 @@ git clone https://github.com/kenzho07/CiriaQ-Video-Editor ~/.claude/skills/ciria
 C:\Videos\
 ├── raw\         ← dito mo ilalagay ang raw video, MP3, music (hindi ito gagalawin)
 ├── output\      ← dito lalabas ang mga tapos na video
-└── thumbnail\   ← dito lalabas ang mga cover at caption
+└── thumbnail\   ← dito lalabas ang mga cover at caption (isang folder bawat video)
 ```
 
 **3. Buksan ang Claude Code sa workspace folder na iyon.** Kusang naglo-load ang skill kapag may sinabi kang tungkol sa video.
@@ -186,7 +193,7 @@ Kusang ginagamit ni Claude ang mga ito. Nakalista sila para alam mo ang nasa loo
 | `deadair.py` | Tinatanggal ang dead air sa audio recording | `python scripts/deadair.py raw/take.mp3 raw/take_clean.mp3 --dry-run` |
 | `captions.py` | Transcription → animated captions (ASS) | `python scripts/captions.py in.mp4 captions.ass --style pop` |
 | `music.py` | Sariling background music ayon sa mood | `python scripts/music.py music.wav --duration 60 --mood upbeat` |
-| `sfx.py` | Gumagawa ng 15 SFX (whoosh, pop, ding, boom…) | `python scripts/sfx.py --list` |
+| `sfx.py` | Gumagawa ng 28 SFX (whoosh, pop, boing, tada…) | `python scripts/sfx.py --list` |
 | `mix.py` | Boses + SFX + music → -14 LUFS | `python scripts/mix.py --voice ... --cues cues.json --music ...` |
 | `featured.py` | Cover/thumbnail (`--portrait` para sa 9:16) | tingnan sa ibaba |
 
@@ -194,7 +201,7 @@ Kusang ginagamit ni Claude ang mga ito. Nakalista sila para alam mo ang nasa loo
 
 **Halimbawa ng cover:**
 ```bash
-python scripts/featured.py --portrait --out thumbnail/video_thumb_9x16.jpg \
+python scripts/featured.py --portrait --out "thumbnail/Pamagat ng Video/video_thumb_9x16.jpg" \
   --hero mascot.png --logo logo.png \
   --hook "Developer ka pa ba<br>sa <b>AI era?</b>" \
   --top DEV --bottom EVOLUTIONIST --from "Manual coder" --to "AI-powered dev"
@@ -206,6 +213,12 @@ python scripts/featured.py --portrait --out thumbnail/video_thumb_9x16.jpg \
 | `talking-explainer/` | Ang buong proseso: script → storyboard → mga scene → render → mga check |
 | `explainer-kit/` | Profile, brand, mascot prep, lip sync fit, transcription, audio master |
 | `spatial-film/` | Render engine (HyperFrames), camera, presenter, sync at seam checks |
+| `hype.py` | HYPE MODE: isang mood bawat beat (ekspresyon, galaw, effect at tunog) |
+| `expressions.py` | Inilalapat ang 8 ekspresyon ng mascot mo sa lahat ng pose |
+| `scene.py` | 9 na handang scene template (hero, versus, chat, checklist, end card at iba pa) |
+| `build-captions.py` | Pulang captions na sumasabay sa boses |
+| `wordcheck.py` | Hinahanap ang mga salitang mali ang dinig ng transcription |
+| `precheck.py` | Tinitingnan bago mag-render kung may natatakpan, bakante o nawawalang tunog |
 | `port-portrait.py` | Ginagawang 9:16 ang 16:9 na film |
 
 ### Templates at references
@@ -213,8 +226,9 @@ python scripts/featured.py --portrait --out thumbnail/video_thumb_9x16.jpg \
 |---|---|
 | `templates/featured-image/` | HTML template ng cover (16:9 at 9:16) |
 | `templates/promo-v2/` | House style ng edit (Remotion motion graphics) |
+| `templates/hype-mode/` | Halimbawa ng Hype Mode: mga beat, mga scene at itsura |
 | `references/recipes.md` | Mga FFmpeg recipe: reframe, zoom, shake, transitions, glitch, color, captions, export |
-| `assets/sfx/` | 15 SFX na walang copyright |
+| `assets/sfx/` | 28 SFX na walang copyright |
 
 ---
 
@@ -241,6 +255,9 @@ Hindi. Read-only ang `raw/`. Lahat ng output ay nasa `output/` at `thumbnail/`, 
 
 **Paano kung ayaw kong 9:16?**
 Sabihin mo lang ang "para sa YouTube 16:9" o "square 1:1".
+
+**Puwede bang bawasan ang Hype Mode?**
+Oo. Sabihin mo lang ang "bawasan ang hype" o "walang hype mode".
 
 **Paano ako magkakaroon ng sariling mascot?**
 Gawin mo ito sa ChatGPT gamit ang [`CiriaQ-mascot-prompts.md`](CiriaQ-mascot-prompts.md): tatlong prompt (poses, faces at effects), tapos ibigay mo kay Claude ang 3 larawan. Siya na ang bahala sa paghiwa, pagkurap at lip sync. Puwede mo pang gawing cartoon ang sarili mong litrato.

@@ -105,7 +105,7 @@ workers to shorten springs before dropping a beat.
    at y 150, below the platform tabs) -> `make-harness.py` -> `test-scene.mjs m-presenter` (presenter x ~26-556, y ~1074-1640).
 3. Workers: same pairs, prompt = "PORT" (start from the 16:9 source, keep copy/beats/cues/colours/icons/seam poses,
    re-author layout + camera only) + the portrait zone law: headline y 260-500, stage x 60-1020 / y 520-1060 (text
-   x <= 920 below y 680), lower right x 580-920 / y 1080-1520, presenter x 20-560 / y 1060-1660, nothing above
+   x <= 920 below y 680), lower right x 580-920 / y 1080-1300 (the captions own x 420-920 / y 1330-1540), presenter x 20-560 / y 1060-1660, nothing above
    y 250 or below y 1540. Pairs that copy another pair's object go last.
 4. Ship as phase 6 with `render-final.mjs <slug>-1080x1920p60`; `frames.py --zone` detects portrait and draws the
    presenter box + the platform UI lines. The 1080p60 master uploads to TikTok as is.
@@ -133,6 +133,12 @@ KEEP paragraph with their character), then:
 `_blink-review.png`, `_mouth-review.png` together with the user. The scaffold picks `mascot-talking/` up
 automatically once it has `mouth-fit.json`. Torch is optional (sharper upscale + blinks); without it cut-sheet
 upscales with Lanczos and blinks are skipped.
+
+## CiriaQ automatic steps (9:16)
+
+`wordcheck.py` after phase 2, `scene.py` instead of phase 5's workers, `build-captions.py` + `assemble.py` + `precheck.py` before the
+render in phase 6. The order and rules are in the parent skill's SKILL.md (Talking explainer, AUTOMATIC STEPS). Captions there
+win over every "no captions" line in the templates: scenes never draw captions themselves.
 
 ## Files
 

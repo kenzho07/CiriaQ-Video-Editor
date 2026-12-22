@@ -153,7 +153,102 @@ def bloop():
     return stereo(sweep_sine(300, 900, d, 0.7) * np.sin(np.pi * t_(d) / d) ** 2)
 
 
-EFFECTS = {f.__name__: f for f in [whoosh, swish, swipe, riser, boom, thud, pop, click, tick, ding, chime, sparkle, error, glitch, bloop]}
+# ---- HYPE MODE: cartoon sounds ----
+def mixin(*parts):
+    """[(start second, samples), ...] -> one track."""
+    out = np.zeros(int(SR * max(s + len(x) / SR for s, x in parts)) + 1)
+    for s, x in parts:
+        i = int(s * SR)
+        out[i:i + len(x)] += x
+    return out
+
+
+def saw(f, d, bright=9):
+    t = t_(d)
+    return sum(np.sin(2 * np.pi * f * k * t) / k for k in range(1, bright))
+
+
+def boing():
+    d = 0.55
+    t = t_(d)
+    f = 190 + 330 * (t / d) ** .7 + 70 * np.sin(2 * np.pi * 17 * t) * np.exp(-t * 3)
+    p = 2 * np.pi * np.cumsum(f) / SR
+    return stereo((np.sin(p) + .5 * np.sin(2 * p) + .25 * np.sin(3 * p)) * np.exp(-t * 5.5))
+
+
+def whip():
+    d = 0.3
+    air = noise_sweep(d, 30, 2, "rise") * 1.2
+    crack = rng.standard_normal(int(SR * .09)) * env_exp(.09, .012) * 1.6
+    return stereo(mixin((0, air), (.22, crack), (.225, sweep_sine(420, 90, .16, .4) * env_exp(.16, .04))), -.5, .4)
+
+
+def punch():
+    d = 0.4
+    body = sweep_sine(210, 42, d, .4) * env_exp(d, .1) * 1.4
+    slap = lp(rng.standard_normal(int(SR * .1)), 4) * env_exp(.1, .016) * 1.8
+    return stereo(np.tanh(mixin((0, body), (0, slap)) * 1.6))
+
+
+def slam():
+    return stereo(mixin((0, sweep_sine(1500, 260, .26, 1.3) * np.linspace(.05, .3, int(SR * .26))), (.26, punch()[:, 0] * 1.6),
+                        (.26, sweep_sine(80, 34, .8, .5) * env_exp(.8, .22)), (.34, lp(rng.standard_normal(int(SR * .4)), 30) * env_exp(.4, .12))))
+
+
+def bonk():
+    d = 0.3
+    t = t_(d)
+    return stereo(sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / k) for f, a, k in ((520, 1, .06), (845, .6, .04), (1330, .35, .025))) + sweep_sine(300, 120, d, .4) * env_exp(d, .04))
+
+
+def buzzer():
+    seg = lambda d: lp(np.sign(np.sin(2 * np.pi * 147 * t_(d))) + np.sign(np.sin(2 * np.pi * 156 * t_(d))), 7) * np.minimum(1, (d - t_(d)) / .02)
+    return stereo(mixin((0, seg(.15)), (.21, seg(.34))) * .5)
+
+
+def slide(f0, f1, d):
+    t = t_(d)
+    f = f0 * (f1 / f0) ** (t / d) * (1 + .018 * np.sin(2 * np.pi * 7 * t))
+    p = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(p) + .18 * np.sin(2 * p) + .04 * lp(rng.standard_normal(len(t)), 3)) * np.sin(np.pi * t / d) ** .4
+
+
+def slide_down():
+    return stereo(slide(1150, 300, .85))
+
+
+def slide_up():
+    return stereo(slide(380, 1500, .5))
+
+
+def hmm():
+    """Three low plucks that ask a question."""
+    pl = lambda f: saw(f, .4, 6) * env_exp(.4, .09)
+    return stereo(mixin((0, pl(196)), (.17, pl(233.1)), (.34, pl(311.1))))
+
+
+def idea():
+    return stereo(mixin((0, slide(500, 1300, .16) * .5), (.15, bell(1568, .8, .3)), (.23, bell(2093, .9, .4) * .8)))
+
+
+def tada():
+    chord = lambda d, tau: sum(saw(f * r, d) for f in (392, 493.9, 587.3, 784) for r in (.997, 1.003)) * np.minimum(1, t_(d) / .015) * env_exp(d, tau)
+    return stereo(mixin((0, chord(.14, .1) * .7), (.17, chord(1.0, .42)), (.17, sparkle()[:, 0] * 2.2), (.17, sweep_sine(120, 50, .3, .5) * env_exp(.3, .08) * 4)))
+
+
+def kaching():
+    ch = lp(rng.standard_normal(int(SR * .07)), 2) * env_exp(.07, .015)
+    return stereo(mixin((0, ch), (.09, ch * 1.3), (.15, bell(1975.5, .9, .35)), (.17, bell(2637, .8, .3) * .8)))
+
+
+def tremble():
+    d = .7
+    t = t_(d)
+    return stereo((np.sin(2 * np.pi * 740 * t) + np.sin(2 * np.pi * 784 * t)) * (.5 + .5 * np.sin(2 * np.pi * 15 * t)) * np.sin(np.pi * t / d) ** .6)
+
+
+EFFECTS = {f.__name__: f for f in [whoosh, swish, swipe, riser, boom, thud, pop, click, tick, ding, chime, sparkle, error, glitch, bloop,
+                                       boing, whip, punch, slam, bonk, buzzer, slide_down, slide_up, hmm, idea, tada, kaching, tremble]}
 USE = {
     "whoosh": "graphic/panel entrances, scene or topic changes",
     "swish": "jump-cut punch-ins, small slides, caption keyword hits",
@@ -170,6 +265,9 @@ USE = {
     "error": "wrong answer, weak point, mistake",
     "glitch": "tech/AI transitions, RGB glitch effects",
     "bloop": "chart bars rising, playful UI",
+    "boing": "surprise jump", "whip": "fast lunge, face close-up", "punch": "stomp, hard stop", "slam": "character lands from above",
+    "bonk": "look here, light hit on the head", "buzzer": "wrong, 'hindi'", "slide_down": "tired, fail, deflate", "slide_up": "going up, growth",
+    "hmm": "question, thinking", "idea": "light bulb", "tada": "success, finished", "kaching": "money", "tremble": "scared, risky",
 }
 
 

@@ -74,7 +74,8 @@ Zones:
   Put the headline in its own 2D layer ABOVE the camera rig (outside `#<id>-stage`, track index 2) so pushes never
   move or crop it. Where the 16:9 headline was one long line, wrap it at a natural phrase break.
 - **Stage** x 60-1020, y 520-1060 (below y 680 keep text and key details at x <= 920): the main objects, full width.
-- **Lower right** x 580-920, y 1080-1520: secondary objects (a chip, a badge, a small card, a counter, the beat's
+- **Captions** x 420-920, y 1330-1540: owned by the m-captions overlay - always empty.
+- **Lower right** x 580-920, y 1080-1300: secondary objects (a chip, a badge, a small card, a counter, the beat's
   evidence). Use it - it is the right half of the presenter's row and keeps the frame full.
 - **Presenter zone** x 20-560, y 1060-1660: the lip-synced presenter overlay (`compositions/m-presenter.html`, not
   yours), feet at y 1640 (a HALF-BODY presenter sits waist-on-bottom-edge and bigger: MEASURE its box with
@@ -85,7 +86,7 @@ Zones:
   but still never the presenter zone, the logo zone or the platform UI lines.
 
 **Porting from 16:9:** the 16:9 stage was 1220x820 to the right of the presenter; the portrait stage is 960x540
-above it plus the 340x440 lower right. Re-stack side-by-side layouts vertically (A above B), turn 3-across rows
+above it plus the 340x220 lower right. Re-stack side-by-side layouts vertically (A above B), turn 3-across rows
 into 2 + 1 or a column, cut dead space before cutting type size. Windows: ~860-940 wide, ~480-540 tall in the
 stage. A diagram that ran left -> right may run top -> bottom when it reads better. A camera push goes toward the
 named object and keeps it inside the stage - pushes are smaller here (z +80..+140); a secondary object a push would

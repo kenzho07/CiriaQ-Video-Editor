@@ -4,14 +4,16 @@ Chrome (free, local, no API key) and writes <out>.jpg (1280x720, <2MB) and <out 
 --portrait: a 1080x1920 cover for TikTok/Reels/Shorts instead (templates/featured-image/featured-916.html).
 
 usage:
-  python scripts/featured.py --out "thumbnail/<name>_thumb.jpg" --hero <png|jpg> [--frame]
+  python scripts/featured.py --out "thumbnail/<Video Title>/<name>_thumb.jpg" --hero <png|jpg> [--frame]
       --hook "Developer ka pa ba sa <b>AI era?</b>" --top DEV --bottom EVOLUTIONIST
       [--from "Manual coder" --to "AI-powered dev"] [--logo <png>] [--accent "#3EE06A"] [--word-px 104]
       [--portrait]   (portrait default --word-px 132 fits a 12-letter line)
+      [--variants covers.json]   3 covers to choose from: a list of overrides, e.g. [{"hook": "..", "top": "..", "bottom": "..",
+                 "hero": "..", "accent": "#FFD60A", "bg": "#1A0B0B", "glow": "#6A1212"}, ..] -> <out>_A/_B/_C.jpg + <out>_options.jpg
   --frame   hero is a video frame (fills the left, fades out) instead of a transparent cutout.
   <b>..</b> in --hook colours that part cyan. Keep --bottom <= 12 letters at 104px (lower --word-px if longer).
 """
-import argparse, html, re, shutil, subprocess, sys, tempfile
+import argparse, html, json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
 
@@ -43,7 +45,7 @@ def fill(a):
         strip = (f'<div class="strip"><div class="chip old">{svg(CODE)}{html.escape(a.frm)}</div>'
                  f'{arrow}<div class="chip new">{svg(TREND)}{html.escape(a.to)}</div></div>')
     logo = f'<img class="logo" src="{Path(a.logo).resolve().as_uri()}" alt="">' if a.logo else ""
-    v = {"FONT": FONT.as_uri(), "BG": "#0B1530", "BG_GLOW": "#12406a", "ACCENT": a.accent,
+    v = {"FONT": FONT.as_uri(), "BG": a.bg, "BG_GLOW": a.glow, "ACCENT": a.accent,
          "ACCENT_A55": rgba(a.accent, .55), "ACCENT_A12": rgba(a.accent, .12), "WORD_PX": str(a.word_px),
          "HERO": Path(a.hero).resolve().as_uri(), "HERO_CLASS": "frame" if a.frame else "", "LOGO_TAG": logo,
          "HOOK": safe_hook(a.hook), "TOP": html.escape(a.top), "BOTTOM": html.escape(a.bottom), "STRIP": strip}
@@ -62,7 +64,27 @@ def main():
     ap.add_argument("--from", dest="frm"); ap.add_argument("--to"); ap.add_argument("--logo")
     ap.add_argument("--accent", default="#3EE06A"); ap.add_argument("--word-px", type=int)
     ap.add_argument("--portrait", action="store_true")
+    ap.add_argument("--bg", default="#0B1530"); ap.add_argument("--glow", default="#12406a"); ap.add_argument("--variants")
     a = ap.parse_args()
+    if not a.variants:
+        return make(a)
+    outs = []
+    for letter, over in zip("ABCDEF", json.loads(Path(a.variants).read_text(encoding="utf-8"))):
+        v = {"frm" if k == "from" else k: x for k, x in over.items()}
+        unknown = set(v) - set(vars(a))
+        if unknown:
+            sys.exit(f"variant {letter}: unknown {', '.join(sorted(unknown))}")
+        out = Path(a.out).with_name(f"{Path(a.out).stem}_{letter}.jpg")
+        make(argparse.Namespace(**{**vars(a), **v, "out": str(out)})); outs.append(out)
+    ims = [Image.open(o).resize((360, 640) if a.portrait else (640, 360)) for o in outs]
+    sheet = Image.new("RGB", (sum(i.width for i in ims) + 12 * (len(ims) - 1), ims[0].height), "white")
+    for n, i in enumerate(ims):
+        sheet.paste(i, (n * (i.width + 12), 0))
+    pick = Path(a.out).with_name(Path(a.out).stem + "_options.jpg")
+    sheet.save(pick, quality=90)
+    print(f"{pick}: left to right {', '.join('ABCDEF'[:len(ims)])}")
+
+def make(a):
     a.word_px = a.word_px or (132 if a.portrait else 104)
     W, H = (1080, 1920) if a.portrait else (1280, 720)
     chrome = next((c for c in CHROME if Path(c).exists()), None)
@@ -79,11 +101,12 @@ def main():
         if not shot.exists():
             sys.exit("Chrome did not write a screenshot")
         im = Image.open(shot).convert("RGB").crop((0, 0, 2 * W, 2 * H))
-        shutil.copy(page, out.with_suffix(".html"))  # keep the filled page so it can be tweaked and re-shot
+        extra = out.parent / "extra"; extra.mkdir(exist_ok=True)  # the user's folder shows only the finished cover
+        shutil.copy(page, extra / (out.stem + ".html"))  # keep the filled page so it can be tweaked and re-shot
     im.resize((W, H), Image.LANCZOS).save(out, quality=92)
-    big = out.with_name(out.stem + f"_{2 * W}.jpg")
+    big = extra / (out.stem + f"_{2 * W}.jpg")
     im.save(big, quality=92)
-    print(f"{out} ({W}x{H}, {out.stat().st_size // 1024} KB) + {big.name}")
+    print(f"{out} ({W}x{H}, {out.stat().st_size // 1024} KB) + extra/{big.name}")
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
