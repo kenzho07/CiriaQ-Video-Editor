@@ -22,5 +22,5 @@ Fonts: https://openfontlicense.org
 
 ## Made here (MIT, see `LICENSE`)
 
-`SKILL.md`, `scripts/` (jumpcut, captions, deadair, music, sfx, mix, featured), `templates/`,
+`SKILL.md`, `scripts/` (jumpcut, captions, destutter, deadair, music, sfx, mix, featured), `templates/`,
 `references/recipes.md`, `prompts/`, and the SFX in `assets/sfx/` (synthesized by `scripts/sfx.py`, royalty-free).

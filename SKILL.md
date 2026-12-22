@@ -72,7 +72,7 @@ ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_
 ## 3. The pro workflow (follow in order)
 
 1. **Hook (first 1–3 s).** Find the strongest line/shot and move it to the start if the user agrees. Add hook text overlay.
-2. **Rough cut.** Remove silences and filler → `python scripts/jumpcut.py raw/input.mp4 .work/input/01_cut.mp4`.
+2. **Rough cut.** Find stutters and repeated lines (`scripts/destutter.py scan`, §Clean up stutters; cut the same spans from the video), then remove silences and filler → `python scripts/jumpcut.py raw/input.mp4 .work/input/01_cut.mp4`.
 3. **Reframe.** Convert to target aspect (blur-fill or center crop) — see `references/recipes.md` §Reframe.
 4. **Pattern interrupts.** Every 2–4 s something changes: punch-in zoom, b-roll, text, SFX, transition. Alternate zoom levels across jump cuts so cuts feel intentional.
 5. **Effects & transitions** to match the style — `references/recipes.md` §Motion, §Transitions, §Glitch.
@@ -101,6 +101,21 @@ Work in numbered intermediates in `.work/<source-name>/` so any step can be redo
 - Run ffmpeg from the folder that holds `.ass` / `.cube` files and use bare filenames — filter paths with `C:` need escaping (`'C\:/path/file.ass'`).
 - Fonts: `C:/Windows/Fonts/arialbd.ttf`, `ariblk.ttf` (Arial Black), `impact.ttf`. In drawtext write `fontfile='C\:/Windows/Fonts/ariblk.ttf'`.
 - NVIDIA GPU present → fast export with `-c:v h264_nvenc -preset p7 -cq 19` (check `ffmpeg -encoders | grep nvenc`).
+
+## Clean up stutters + repeated lines (every voice recording, before dead air)
+
+Everyone stutters and re-says lines when recording - clean it on every take. Tool: `scripts/destutter.py`.
+A whole-take transcript HIDES stutters (whisper tidies them) - never judge from it.
+1. `python scripts/destutter.py scan <take.mp3> --json .work/<name>/scan.json` - transcribes short chunks literally and
+   lists likely repeats. Slow on CPU (~3x the take's length, medium): run it in the background.
+2. Read every chunk. Drop: half words ("sus- wala nang..."), doubled words, false starts, and the FIRST try of a line
+   said twice (keep the last complete one). Keep: deliberate repetition ("Stop chatting. Stop scrolling."), "di ba", and
+   anything the flag list got wrong - it is only a hint. An unclear word: transcribe just those 2-4 s again.
+3. `python scripts/destutter.py cut <take.mp3> raw/<...>/<name>_clean.mp3 --drop a-b,c-d --max-pause 0.24` - `--max-pause`
+   also closes pauses filled with BREATH, which deadair.py misses, so it replaces deadair.py for that take.
+4. Re-transcribe a few seconds around EVERY join. A wrong word there = move that edge 0.05-0.1 s (`--snap 0` = exact).
+5. Tell the user what was cut (time + words) and any line whose meaning is WRONG (e.g. "stop" said for "start"): never
+   fake a word; offer to cut it or ask for a one-line re-record. On-screen text shows the intended word.
 
 ## Music & SFX (every edit gets both)
 
@@ -197,7 +212,8 @@ Bundled at `explainer/` (from brewed-ops/talking-explainer by Kenneth Villar, MI
 When the user asks for a talking explainer / talking mascot / their own talking character, read and follow
 `explainer/talking-explainer/SKILL.md` exactly - `<skill>` there = `explainer/talking-explainer`, `<kit>` =
 `explainer/explainer-kit`, `<engine>` = `explainer/spatial-film` (all relative to this skill folder).
-- **STEP 0, always, before transcribing:** strip dead air from the user's take with `scripts/deadair.py <take.mp3>
+- **STEP 0, always, before transcribing:** clean stutters + repeats (§Clean up stutters; its `--max-pause` covers the
+  pauses too). Only when `scan` finds nothing to drop: strip dead air from the user's take with `scripts/deadair.py <take.mp3>
   raw/<name>_clean.mp3 --noise -30 --min-silence 0.25 --keep 0.12 --from <first word s>` (TIGHT: every pause > 0.25s
   -> 0.12s - the user watched a 0.35s-pause film and asked for the pauses gone; head/tail trimmed, crossfaded;
   the original is never touched; `--dry-run` first). Tell the user how many seconds were removed. The clean take
@@ -230,6 +246,7 @@ CiriaQ (FFmpeg) is the default: fast, local, no API keys. Hand off when the user
 - `scripts/captions.py` — whisper transcription → animated ASS captions (`--selftest` to verify).
 - `scripts/sfx.py` — builds the royalty-free SFX library in `assets/sfx/` (`--list`, `--selftest`).
 - `scripts/music.py` — generates an original, voice-friendly music bed by mood (`--selftest`).
+- `scripts/destutter.py` — stutters, false starts, repeated lines and breaths out of a voice recording (`--selftest`).
 - `scripts/deadair.py` — dead air out of a voice recording (audio only) (`--selftest`).
 - `scripts/featured.py` — cover / thumbnail for every finished video, `--portrait` = 9:16 default (`--selftest`); templates in `templates/featured-image/`.
 - `scripts/mix.py` — voice + timed SFX cues + ducked music → -14 LUFS, optionally muxed onto a video (`--selftest`).

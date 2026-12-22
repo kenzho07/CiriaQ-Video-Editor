@@ -182,6 +182,7 @@ Kusang ginagamit ni Claude ang mga ito. Nakalista sila para alam mo ang nasa loo
 | Script | Ginagawa | Halimbawa |
 |---|---|---|
 | `jumpcut.py` | Tinatanggal ang silence sa video (jump cuts) | `python scripts/jumpcut.py raw/in.mp4 out.mp4` |
+| `destutter.py` | Hinahanap at tinatanggal ang utal, inulit na linya at mahabang hininga | `python scripts/destutter.py scan raw/take.mp3`, tapos `python scripts/destutter.py cut raw/take.mp3 raw/take_clean.mp3 --drop 12.3-13.0 --max-pause 0.24` |
 | `deadair.py` | Tinatanggal ang dead air sa audio recording | `python scripts/deadair.py raw/take.mp3 raw/take_clean.mp3 --dry-run` |
 | `captions.py` | Transcription → animated captions (ASS) | `python scripts/captions.py in.mp4 captions.ass --style pop` |
 | `music.py` | Sariling background music ayon sa mood | `python scripts/music.py music.wav --duration 60 --mood upbeat` |
