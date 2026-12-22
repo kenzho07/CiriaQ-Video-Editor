@@ -118,8 +118,12 @@ Work in numbered intermediates in `.work/<source-name>/` so any step can be redo
   `{CiriaQ|Siria Kyu}` = shown|read aloud. Then `python scripts/elevenlabs.py .work/<slug>/script.txt .work/<slug>/voice` - free, prints the credits.
   Show the user the final script + that number and WAIT for their OK. **It costs money: never use `--spend` without it**, and pass
   exactly the number they approved. An OK is for that script only; a new `--redo` or changed script needs a new one.
-- It writes `vo.mp3` (pauses already short), `vo-words.json`, `vo-transcript.txt`. Skip studio voice, stutters, dead air and `transcribe.py`:
-  give `vo.mp3` to the scaffold (`--mp3`) and copy the two other files into the film's `src/timing/`. Continue at the storyboard.
+- It writes `vo.mp3` (pauses already short), `vo-words.json`, `vo-transcript.txt`. Skip studio voice, stutters and dead air.
+  **Then fix the word times** (v4 gives them up to 0.45 s off, captions would lag): run `transcribe.py` on `vo.mp3` into another folder,
+  then `python scripts/elevenlabs.py --sync .work/<slug>/voice <that folder>/vo-words.json` (script words stay, times come from the sound).
+  Give `vo.mp3` to the scaffold (`--mp3`) and copy the two other files into the film's `src/timing/`. Continue at the storyboard.
+- **New voice on a finished film:** copy the film to a new folder, `fixes.json` = `[]`, move every time in its `src/set-film-all.py` to the
+  same word in the new voice, rebuild (`hype.py` names overlapping moves), precheck, render. The old film stays.
 - One bad line: `--redo <paragraph number>`, only that paragraph is paid. The film's word times change after it: redo everything timed from them.
 - Any failure (no key, no credits, error) = stop and tell the user. Never swap to another voice on your own.
 - Key and voice: the USER runs `python scripts/elevenlabs.py --setup`. Never ask for the key in chat, never read or print
@@ -247,7 +251,7 @@ Bundled at `explainer/` (from brewed-ops/talking-explainer by Kenneth Villar, MI
 When the user asks for a talking explainer / talking mascot / their own talking character, read and follow
 `explainer/talking-explainer/SKILL.md` exactly - `<skill>` there = `explainer/talking-explainer`, `<kit>` =
 `explainer/explainer-kit`, `<engine>` = `explainer/spatial-film` (all relative to this skill folder).
-- **WHICH VOICE, first of all:** §Voice Switch. ElevenLabs ON = skip STEP 0 and `transcribe.py`.
+- **WHICH VOICE, first of all:** §Voice Switch. ElevenLabs ON = skip STEP 0; transcribe only for `--sync`.
 - **STEP 0, always, before transcribing the user's recording:** studio voice (§Studio voice), then on that `_studio` file clean stutters + repeats (§Clean up stutters; its `--max-pause` covers the
   pauses too). Only when `scan` finds nothing to drop: strip dead air from the user's take with `scripts/deadair.py <take.mp3>
   raw/<name>_clean.mp3 --noise -42 --min-silence 0.25 --keep 0.12 --from <first word s>` (TIGHT: every pause > 0.25s

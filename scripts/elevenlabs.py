@@ -4,6 +4,7 @@ usage: python elevenlabs.py --setup                               (the user runs
        python elevenlabs.py script.txt out_dir                    (FREE: shows the credits needed, makes nothing)
        python elevenlabs.py script.txt out_dir --spend 1300       (makes the voice; never uses more credits than this)
        python elevenlabs.py script.txt out_dir --redo 3 --spend N (says paragraph 3 again; the others are not paid twice)
+       python elevenlabs.py --sync out_dir heard/vo-words.json     (after transcribe.py: script words, times from the real sound)
        python elevenlabs.py --selftest                            (no key, no internet, no credits)
 script: plain paragraphs with an empty line between them, or a SCRIPT.md with a "## Script" part.
         {CiriaQ|Siria Kyu} = shown on screen as CiriaQ, read aloud as Siria Kyu.
@@ -11,6 +12,7 @@ writes: out_dir/vo.mp3, vo-words.json + vo-transcript.txt (same shape as transcr
 """
 import argparse
 import base64
+import difflib
 import getpass
 import hashlib
 import json
@@ -112,6 +114,46 @@ def rows_of(words):
     return rows
 
 
+def write_rows(out, rows):
+    (out / "vo-words.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+    (out / "vo-transcript.txt").write_text("".join(f"[{r['s']:7.2f}] {r['text']}\n" for r in rows), encoding="utf-8")
+
+
+def sync(out, heard):
+    """v4 gives word times up to 0.45 s off: keep the script's words, take the times transcribe.py heard."""
+    load = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))
+    rows = load(Path(out) / "vo-words.json")
+
+    def letters(words):  # every letter with its own (start, end) inside the word
+        o = []
+        for n, w in enumerate(words):
+            t = [c for c in w["w"].lower() if c.isalnum()]
+            d = (w["e"] - w["s"]) / max(1, len(t))
+            o += [(c, w["s"] + i * d, w["s"] + (i + 1) * d, n) for i, c in enumerate(t)]
+        return o
+    words = [w for r in rows for w in r["words"]]
+    a, b = letters(words), letters([w for r in load(heard) for w in r["words"]])
+    got = {}
+    for i, j, k in difflib.SequenceMatcher(None, [x[0] for x in a], [x[0] for x in b], False).get_matching_blocks():
+        for q in range(k):
+            got.setdefault(a[i + q][3], []).append(b[j + q][1:3])
+    size = [sum(c.isalnum() for c in w["w"]) for w in words]
+    ok = {n for n, g in got.items() if len(g) >= .6 * size[n]}
+    if len(ok) < .8 * len(words):
+        sys.exit(f"only {len(ok)} of {len(words)} words were heard: is it the same voice? Nothing was changed.")
+    for n, w in enumerate(words):
+        if n in ok:
+            w["s"], w["e"] = round(got[n][0][0], 2), round(got[n][-1][1], 2)
+    for w, nxt in zip(words, words[1:]):  # words not heard keep their time, but never overlap
+        nxt["s"] = max(nxt["s"], w["s"] + .04)
+        w["e"] = round(min(max(w["e"], w["s"] + .04), nxt["s"]), 2)
+        nxt["s"], nxt["e"] = round(nxt["s"], 2), round(max(nxt["e"], nxt["s"] + .04), 2)
+    for r in rows:
+        r["s"], r["e"] = r["words"][0]["s"], r["words"][-1]["e"]
+    write_rows(Path(out), rows)
+    print(f"{len(ok)} of {len(words)} words timed from the sound")
+
+
 def part_file(out, spoken, voice, model):
     name = hashlib.sha256(json.dumps([spoken, voice, model, SETTINGS]).encode()).hexdigest()[:16]
     return out / "parts" / f"{name}.json"
@@ -191,8 +233,7 @@ def make(script, out, voice, model, key, spend=None, redo=()):
               "run transcribe.py on it instead")
         return
     rows = rows_of([[w, moved(s, spans), moved(e, spans)] for w, s, e in words])
-    (out / "vo-words.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
-    (out / "vo-transcript.txt").write_text("".join(f"[{r['s']:7.2f}] {r['text']}\n" for r in rows), encoding="utf-8")
+    write_rows(out, rows)
     print(f"{out / 'vo.mp3'}: {len(voice_out) / SR:.1f}s, {len(words)} words timed")
 
 
@@ -215,6 +256,8 @@ def setup():
 def main():
     if "--setup" in sys.argv:
         return setup()
+    if "--sync" in sys.argv:
+        return sync(*sys.argv[sys.argv.index("--sync") + 1:][:2])
     p = argparse.ArgumentParser()
     p.add_argument("script"); p.add_argument("out")
     p.add_argument("--spend", type=int, help="most credits the user approved")
@@ -315,6 +358,16 @@ def selftest():
         assert "quota_exceeded" in stops(sc, out, "v", "m", "k", 11, [2])
         assert len(list(out.glob("parts/*.json"))) == 3  # a failed redo keeps the old take
     srv.shutdown()
+    with tempfile.TemporaryDirectory() as d:  # --sync: script spelling stays, times come from the sound
+        W = lambda *ws: [{"s": 0, "e": 9, "text": "x", "words": [{"w": w, "s": a, "e": b, "p": 1.0} for w, a, b in ws]}]
+        write_rows(Path(d), W((" Ma-hack?", 1.3, 1.4), (" Oo", 1.4, 1.6), (" CiriaQ", 1.7, 2.0), (" login.", 2.4, 2.5), (" Tapos", 2.5, 2.9)))
+        h = Path(d) / "h.json"
+        h.write_text(json.dumps(W((" ma", 1.0, 1.2), (" hack", 1.2, 1.4), (" oo", 1.4, 1.6), (" syria", 1.7, 1.9), (" q", 1.9, 2.0),
+                                  (" login", 2.05, 2.5), (" tapos", 2.6, 2.9))), encoding="utf-8")
+        sync(d, h)
+        got = json.loads((Path(d) / "vo-words.json").read_text(encoding="utf-8"))[0]
+        assert [(w["w"], w["s"], w["e"]) for w in got["words"]] == [
+            (" Ma-hack?", 1.0, 1.4), (" Oo", 1.4, 1.6), (" CiriaQ", 1.78, 2.0), (" login.", 2.05, 2.5), (" Tapos", 2.6, 2.9)], got
     print("selftest ok")
 
 
