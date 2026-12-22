@@ -20,6 +20,9 @@ templates (items):
   steps      2-3 rising blocks (weak -> strong)
   result     1 report window with a growing chart + 1-3 finished items "title"
   strike     1-2 bars, "done" draws a line through a bar
+  photo      1-3 pictures one after the other (written by photo-story.py): "src", "at", "move" in|out|left|right|up|down,
+             "focus" [x%, y%] = what must stay in view, "bg" = blurred copy: the whole picture shows on it, nothing is cropped;
+             "full": true = the picture fills the screen (a film without a presenter)
   endcard    logo, "tagline", "button" (both [text, time]); "at" = when the logo lands
 Icons are Lucide names from references/icons-lucide.html; a missing one is reported with the command that adds it.
 """
@@ -31,8 +34,9 @@ from pathlib import Path
 
 TONE = {"wh": ("#0066CC", "#DCEBFB"), "ok": ("#1B7F37", "#DDF3E2"), "api": ("#B64400", "#FDEBDD"),
         "bad": ("#C4161C", "#FBE1E2"), "ink": ("#1D1D1F", "#E8E8ED")}
-MAX = {"hero": 3, "versus": 2, "chat": 4, "tiles": 4, "checklist": 5, "steps": 3, "result": 3, "strike": 2, "endcard": 0}
-MIN = {"hero": 0, "versus": 2, "chat": 2, "tiles": 2, "checklist": 2, "steps": 2, "result": 1, "strike": 1, "endcard": 0}
+MAX = {"hero": 3, "versus": 2, "chat": 4, "tiles": 4, "checklist": 5, "steps": 3, "result": 3, "strike": 2, "photo": 3, "endcard": 0}
+MIN = {"hero": 0, "versus": 2, "chat": 2, "tiles": 2, "checklist": 2, "steps": 2, "result": 1, "strike": 1, "photo": 1, "endcard": 0}
+LIGHT = {"wh": "#7CC4FF", "ok": "#6BE38A", "api": "#FFB36B", "bad": "#FF8A80"}  # headline tones on a photo
 TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
 
 CSS = """
@@ -54,6 +58,9 @@ CSS = """
 .P-tick svg { width: 58%; height: 58%; }
 .P-bar { position: absolute; left: 0; right: 0; top: 0; height: 58px; display: flex; align-items: center; gap: 10px; padding: 0 24px; border-radius: 32px 32px 0 0; background: #F2F2F5; color: #6E6E73; font-weight: 600; font-size: 28px; }
 .P-bar i { width: 14px; height: 14px; border-radius: 50%; background: #C7C7CC; }
+.P-frame { position: absolute; inset: 0; overflow: hidden; border-radius: 36px; background: #D9DBE1; }
+.P-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.P-plate { width: 100%; height: 100%; border-radius: 36px; background: #0E1016; }
 .P-line { position: absolute; left: 24px; right: 24px; top: 50%; height: 10px; margin-top: -5px; border-radius: 5px; background: #1D1D1F; transform-origin: 0 50%; }
 """
 
@@ -70,6 +77,7 @@ JS = """
   function pulse(id, at) { go(id, { scale: 1 }, { scale: 1.06 }, sp(.3, .7), at); go(id, { scale: 1.06 }, { scale: 1 }, sp(.35), at + .36); }
   function push(at, back) { go('cam', { scale: 1 }, { scale: 1.045 }, { duration: 1.1, ease: 'sine.inOut' }, at); go('cam', { scale: 1.045 }, { scale: 1 }, { duration: 1, ease: 'sine.inOut' }, back); }
   function quake(at) { var p = [0, 0]; [[16, -12], [-14, 10], [11, 8], [-8, -6], [5, 3], [0, 0]].forEach(function (v, i) { go('cam', { x: p[0], y: p[1] }, { x: v[0], y: v[1] }, { duration: .05, ease: 'none' }, at + i * .05); p = v; }); }
+  function pan(id, k, at, dur) { k.forEach(function (v, i) { if (i) go(id, k[i - 1], v, i === 1 ? { duration: .45, ease: 'power3.out' } : { duration: Math.max(.1, dur - .45), ease: 'none' }, i === 1 ? at : at + .45); }); }
   function out(id, at) { tl.to('#' + P + id, { opacity: 0, y: 24, duration: .28, ease: 'power2.in' }, at); }
 """
 
@@ -210,6 +218,42 @@ class Scene:
             ink, tint = TONE[it.get("tone", "api")]
             self.box(f"i{i}", 100, y0 + i * (h + 30), 880, h, f'<div class="P-card" style="background:{tint}"></div><div class="P-in" style="justify-content:center;color:{ink}">{self.icon(it["icon"], 80) if it.get("icon") else ""}{self.lab({"tone": "api", **it}, 640, 64)}</div>{line}', "rise", self.t(it["at"]))
 
+    def photo(self, items):
+        full = self.spec.get("full")
+        x, y, w, h = (0, 0, 1080, 1920) if full else (60, 520, 960, 510) if self.spec.get("headline") else (60, 262, 960, 768)
+        at = [0 if full and i == 0 else self.t(it["at"]) for i, it in enumerate(items)]
+        layers = ""
+        for i, it in enumerate(items):
+            for f in (it["src"], it.get("bg")):
+                if f and not Path(f).is_file():
+                    raise SystemExit(f"{self.sid}: {f} is missing")
+            fx, fy = it.get("focus", (50, 50))
+            whole = it.get("bg")
+            back = f'<img class="P-pic" src="{whole}" alt="">' if whole else ""
+            layers += (f'<div id="{self.P}p{i}" style="position:absolute;inset:0">{back}<img class="P-pic" id="{self.P}m{i}" src="{it["src"]}" alt="" '
+                       f'style="object-fit:{"contain" if whole else "cover"};object-position:{fx}% {fy}%;transform-origin:{fx}% {fy}%"></div>')
+            a, b = (.93, 1.0) if whole else (1.04, 1.16)
+            side = {"left": ("xPercent", 1), "right": ("xPercent", -1), "up": ("yPercent", 1), "down": ("yPercent", -1)}.get(it.get("move", "in"))
+            if side and not whole:  # 1.16 leaves 8% on every side, the pan uses 5
+                keys = [{"scale": 1.3, side[0]: 5 * side[1]}, {"scale": 1.16, side[0]: 5 * side[1]}, {"scale": 1.16, side[0]: -5 * side[1]}]
+                self.js.append(f"gsap.set('#{self.P}m{i}', {{ transformOrigin: '50% 50%' }});")
+            else:
+                a, b = (b, a) if it.get("move") == "out" else (a, b)
+                keys = [{"scale": round(a + .14, 2)}, {"scale": a}, {"scale": b}]
+            end = at[i + 1] + .2 if i + 1 < len(items) else self.dur
+            self.js.append(f"gsap.set('#{self.P}m{i}', {json.dumps(keys[0])}); pan('m{i}', {json.dumps(keys)}, {at[i]}, {round(end - at[i], 3)});")
+            if i:
+                self.js.append(f"show('p{i}', {{ opacity: 0 }}, {{ opacity: 1 }}, {{ duration: .2, ease: 'power1.out' }}, {at[i]});")
+        if full:  # hard cuts between scenes: a photo never fades to the empty ground
+            self.html.append(f'<div class="P-frame" style="border-radius:0">{layers}</div>')
+            if self.spec.get("headline"):
+                first = min(w[1] for w in self.spec["headline"] if w != "/")  # a plate, so it reads on any picture
+                self.html.append(f'<div class="P-box" id="{self.P}plate" style="left:60px;top:240px;width:960px;height:245px"><div class="P-plate"></div></div>')
+                self.ids.append("plate")
+                self.js.append(f"grow('plate', 'scaleX', {max(.12, round(self.t(first) - .1, 3))}, .35);")
+        else:
+            self.box("pic", x, y, w, h, f'<div class="P-card"></div><div class="P-frame" style="inset:10px;border-radius:26px">{layers}</div>', "rise", at[0])
+
     def endcard(self, _):
         s = self.spec
         logo = next((n for n in ("logo.png", "logo.svg") if Path("assets/brand", n).is_file()), None)
@@ -240,7 +284,7 @@ class Scene:
             row = []
             for w in l:
                 n = f"h{len(ids)}"; ids.append(n)
-                tone = TONE[w[2]][0] if len(w) > 2 else "#1D1D1F"
+                tone = (LIGHT.get(w[2], "#fff") if len(w) > 2 else "#fff") if self.spec.get("full") else TONE[w[2]][0] if len(w) > 2 else "#1D1D1F"
                 row.append(f'<span class="P-w" id="{self.P}{n}" style="color:{tone}">{escape(w[0])}</span>')
                 self.js.append(f"word('{n}', {self.t(w[1], 'headline word')});")
             html.append(f"<div>{' '.join(row)}</div>")
@@ -331,6 +375,24 @@ if __name__ == "__main__":
         ic = {"bot": '<svg width="64" height="64" stroke-width="1.75"></svg>'}
         ok = {"template": "versus", "headline": [["A", 10.5], "/", ["B", 11, "wh"]],
               "items": [{"icon": "bot", "label": "X", "at": 10.2}, {"icon": "bot", "label": "Y", "at": 12, "note": "n"}]}
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            here = os.getcwd()
+            os.chdir(d)
+            Path("a.jpg").write_bytes(b"x")
+            pic = {"template": "photo", "items": [{"src": "a.jpg", "at": 10}, {"src": "a.jpg", "at": 12, "move": "left", "bg": "a.jpg"}]}
+            h = Scene("s02-x", pic, 10, 5, ic).build()
+            assert "rise('pic', 0.12)" in h and "show('p1'" in h and "object-fit:contain" in h and "out('pic'" in h
+            h = Scene("s02-x", {**pic, "full": True, "headline": [["A", 11, "bad"]]}, 10, 5, ic).build()
+            assert "grow('plate', 'scaleX', 0.9" in h and "out('pic'" not in h and "#FF8A80" in h
+            try:
+                Scene("s02-x", {"template": "photo", "items": [{"src": "no.jpg", "at": 10}]}, 10, 5, ic).build()
+                raise AssertionError("accepted a missing photo")
+            except SystemExit:
+                pass
+            finally:
+                os.chdir(here)
         h = Scene("s02-x", ok, 10, 5, ic).build()
         assert "rise('i1', 2)" in h and "word('h1', 1)" in h and 'class="s02-x-card"' in h and "P-card" not in h
         for bad in ({"items": ok["items"][:1]}, {"template": "nope"}, {"headline": [["A", 99]]}, {"items": [{"icon": "zz", "label": "X", "at": 11}] * 2}):

@@ -1,6 +1,7 @@
 """Write compositions/m-captions.html - the user's approved captions: the word being SPOKEN grows and turns white on a red
 box, its neighbour stays small and white with a black outline. Sits beside the presenter (centre x 665, y 1440), so the
 character is never covered and TikTok's username/description (y > 1540) never covers the words. 9:16 films only.
+A film without the m-presenter overlay (photo story, "no mascot") gets them centred and bigger.
 
 usage (film root): <py> <skill>/scripts/build-captions.py [--selftest]
 Reads film.json + src/timing/vo-words.json + src/timing/fixes.json (optional, from wordcheck.py: spelling on screen only)
@@ -63,7 +64,11 @@ def groups(words):
 
 
 def main():
+    global CX, CY, MAXW, BASE
     f = json.loads(Path("film.json").read_text(encoding="utf-8"))
+    alone = not any(o["id"] == "m-presenter" for o in f.get("overlays", []))
+    if alone:
+        CX, CY, MAXW, BASE = 540, 1400, 860, 78
     if f["width"] > f["height"]:
         sys.exit("captions are laid out for 9:16 films only")
     total = round(sum(s[1] * 60 / f["bpm"] * f.get("beats_per_bar", 4) for s in f["scenes"]), 4)
@@ -146,7 +151,7 @@ def main():
     if not any(o["id"] == "m-captions" for o in f.setdefault("overlays", [])):
         f["overlays"].append({"id": "m-captions", "track": 4, "z": 7})
         Path("film.json").write_text(json.dumps(f, indent=2), encoding="utf-8")
-    print(f"compositions/m-captions.html: {len(words)} words in {len(gs)} groups, beside the presenter")
+    print(f"compositions/m-captions.html: {len(words)} words in {len(gs)} groups, {'centred' if alone else 'beside the presenter'}")
 
 
 if __name__ == "__main__":

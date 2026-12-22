@@ -45,6 +45,7 @@ Don't compete with the evolution. Become the evolution. Maging DEVEVOLUTIONIST k
 |---|---|
 | 🎙️ **Studio Voice** | Noise cancellation at equalizer: inaalis ang ugong at hangin, dinadagdagan ng bass, linaw at treble ang boses kahit mura ang mic |
 | 🔀 **Voice Switch** | May recording ka? Boses mo ang gagamitin. Script lang? ElevenLabs ang magbabasa. Kusa itong lumilipat (opsyonal, may bayad ang ElevenLabs) |
+| 🖼️ **PHOTO STORY** | Script + sarili mong mga larawan. Lalabas ang bawat larawan habang binabanggit ang linya nito, may mascot o wala |
 | ✂️ **Pag-cut** | Tinatanggal ang dead air, silence at mga pause; jump cuts; hook sa unang 1–3 segundo |
 | 💬 **Captions** | Word-by-word, animated, sa Tagalog, English o Taglish (faster-whisper, offline) |
 | 🎞️ **Effects** | Punch-in zoom, camera shake, speed ramp, flash, whip at glitch transitions, beat-synced cuts |
@@ -162,6 +163,12 @@ Ipakita muna ang script, tapos ang storyboard bago mag-build.
 4. Storyboard, na aaprubahan mo
 5. Build at render
 6. Cover + caption
+
+#### 🖼️ PHOTO STORY: script + larawan
+
+1. Ilagay ang mga larawan sa `raw/<Video Title>/` bilang `1.jpg`, `2.jpg`, `3.jpg`
+2. I-paste ang script na may parehong numero. Kopyahin ang form sa [`prompts/PHOTO-STORY-PROMPT.md`](prompts/PHOTO-STORY-PROMPT.md)
+3. Kasama ang mascot. Sabihin ang "walang mascot" kung larawan lang ang gusto mo
 
 #### 🔀 Voice Switch: boses mo o ElevenLabs
 | Ang ibinigay mo | Ang babasa |

@@ -1,6 +1,6 @@
 ---
 name: ciriaq-video-editor
-description: CiriaQ Video Editor. Edits videos like a professional short-form/YouTube editor using FFmpeg — jump cuts and silence removal, animated word-by-word captions, punch-in zooms, camera shake, speed ramps, flash/whip/glitch transitions, beat-synced cuts, color grades and LUTs, voice cleanup, music ducking, and platform exports (TikTok, Reels, Shorts, YouTube). Use whenever the user wants to edit, cut, trim, caption, subtitle, color grade, add effects or transitions to, reformat (9:16, 1:1, 16:9), speed up, or export a video, or asks for a "trending", "viral", "pro", "cinematic", "velocity" or "Hormozi-style" edit — even if they only say "ayusin mo tong video" or drop a video file. DEFAULT OUTPUT IS 9:16 VERTICAL (1080x1920) and every finished video ships with a 9:16 cover thumbnail and a short social caption with 7 hashtags. Also makes TALKING EXPLAINERS (no footage needed): a cartoon presenter that lip-syncs to the user's voice, acts in HYPE MODE (14 moods: expressions, big moves, comic effects, cartoon sounds), red active-word captions, poses on cue words, kinetic text, their brand - use for "talking explainer", "talking mascot", "lip sync explainer", "explainer with a talking character", "make my own talking character", or a portrait/TikTok cut or new voice take of such a film.
+description: CiriaQ Video Editor. Edits videos like a professional short-form/YouTube editor using FFmpeg — jump cuts and silence removal, animated word-by-word captions, punch-in zooms, camera shake, speed ramps, flash/whip/glitch transitions, beat-synced cuts, color grades and LUTs, voice cleanup, music ducking, and platform exports (TikTok, Reels, Shorts, YouTube). Use whenever the user wants to edit, cut, trim, caption, subtitle, color grade, add effects or transitions to, reformat (9:16, 1:1, 16:9), speed up, or export a video, or asks for a "trending", "viral", "pro", "cinematic", "velocity" or "Hormozi-style" edit — even if they only say "ayusin mo tong video" or drop a video file. DEFAULT OUTPUT IS 9:16 VERTICAL (1080x1920) and every finished video ships with a 9:16 cover thumbnail and a short social caption with 7 hashtags. Also makes TALKING EXPLAINERS (no footage needed): a cartoon presenter that lip-syncs to the user's voice, acts in HYPE MODE (14 moods: expressions, big moves, comic effects, cartoon sounds), red active-word captions, poses on cue words, kinetic text, their brand, and PHOTO STORIES (a script + the user's pictures, one per part, with or without the character) - use for "photo story", "script plus picture", "talking explainer", "talking mascot", "lip sync explainer", "explainer with a talking character", "make my own talking character", or a portrait/TikTok cut or new voice take of such a film.
 ---
 
 # CiriaQ Video Editor
@@ -292,6 +292,29 @@ When the user asks for a talking explainer / talking mascot / their own talking 
   `blink-fit.py <dir> --band 0.36,0.57 --scales 0.22,0.95 --min-score 0.6` then `mouth-fit.py <dir> --band 0.36,0.57 --min-score 0.6`.
   Make every head front-facing in the pose sheet; turned heads fail the fit.
 
+## PHOTO STORY (a script + the user's pictures)
+
+When the user gives a script AND pictures for its parts ("photo story", "script plus picture", "gamitin mo itong mga larawan"). Each
+picture shows while its paragraph is spoken. **With the mascot by default** (picture above, HYPE MODE presenter + captions below);
+"walang mascot" / "larawan lang" = pictures fill the screen, captions centred. The user's prompt form: `PHOTO-STORY-PROMPT.md`.
+
+1. **Match:** pictures sit in `raw/<Video Title>/`, `1.jpg` = paragraph 1 (`2a`, `2b` = two in paragraph 2); the last paragraph (follow)
+   needs none. **Look at every picture** (Read). Say so when one does not fit its line, is too small or blurry, or shows private data
+   (passwords, IDs, addresses, other people's names). A missing one = ask, or offer a normal scene; never take pictures from the web unasked.
+2. **Plan + OK:** §Voice Switch picks the voice. Show a table (line, picture, headline, mascot mood) + the credits, WAIT for the OK.
+3. **Voice** as in §Voice Switch (`--sync` included), into `.work/<slug>/voice/` (`vo.mp3` + `vo-words.json`). A recording: §Studio voice,
+   stutters, dead air, transcribe, then put it there under the same two names and write `script.txt` from its transcript.
+4. **Film:** `node explainer/talking-explainer/scripts/new-talking-explainer.mjs <films>/<slug> --name <slug> --mp3 <vo.mp3>`, write
+   `src/story.json` (format: docstring of `<te>/photo-story.py`), then from the film root
+   `python <te>/photo-story.py --voice <folder> --plan` (checks the pictures) and the same without `--plan` (builds everything).
+   - `focus` = the face or object that must stay in view. A screenshot or a picture with text: `"fit": "whole"`, and no headline over it.
+   - Tall picture + mascot: leave out its headline, the picture gets bigger. Headlines are short; the captions already show the words.
+   - A part without a fitting picture = `"scene"`: any template of `scene.py`, timed by words. More scenes than paragraphs: split the
+     paragraphs in a second script file for the film (the words must stay the same). A busy diagram: show it whole, then a crop of the part being said.
+   - Beats as in HYPE MODE, one every ~1.5-3 s, but no `closeup` over a picture, and no `tired` under a full checklist (its Zzz covers the last row).
+5. `precheck.py`, look at `precheck.jpg` once, `render-final.mjs`, loudness, cover + caption + 7 tags, as for every talking explainer.
+Pictures only zoom, pan and cut: never promise that a person in a photo will move or talk, and never change what a real person does or looks like.
+
 ## Other installed skills — when to hand off
 
 CiriaQ (FFmpeg) is the default: fast, local, no API keys. Hand off when the user wants:
@@ -313,5 +336,5 @@ CiriaQ (FFmpeg) is the default: fast, local, no API keys. Hand off when the user
 - `scripts/deadair.py` — dead air out of a voice recording (audio only) (`--selftest`).
 - `scripts/featured.py` — cover / thumbnail for every finished video, `--portrait` = 9:16 default (`--selftest`); templates in `templates/featured-image/`.
 - `explainer/talking-explainer/scripts/` — `scene.py` (scene templates), `build-captions.py` (red active-word captions),
-  `expressions.py` (emotion faces -> eye patches), `wordcheck.py` (wrong words), `precheck.py` (check before the render); all but expressions.py have `--selftest`.
+  `photo-story.py` (script + pictures -> whole film), `expressions.py` (emotion faces -> eye patches), `wordcheck.py` (wrong words), `precheck.py` (check before the render); all but expressions.py have `--selftest`.
 - `scripts/mix.py` — voice + timed SFX cues + ducked music → -14 LUFS, optionally muxed onto a video (`--selftest`).

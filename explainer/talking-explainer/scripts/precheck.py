@@ -103,6 +103,9 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree("assets", bare / "assets", ignore=shutil.ignore_patterns("audio"))
     shutil.copytree("compositions", bare / "compositions", ignore=shutil.ignore_patterns("m-*"))
+    for p in (bare / "assets/photos").glob("*"):  # a photo is no text: only what lies on top of it must stay free
+        Image.new("RGB", Image.open(p).size, (238, 238, 240)).save(p)
+    photos = {p.stem for p in (bare / "compositions").glob("*.html") if "assets/photos/" in p.read_text(encoding="utf-8")}
     page = re.sub(r'\n[^\n]*<div id="m-[^\n]*</div>', "", idx)
     (bare / "index.html").write_text(re.sub(r"\n[^\n]*<audio [^\n]*</audio>", "", page), encoding="utf-8")
     if Path("hyperframes.json").exists():
@@ -116,7 +119,8 @@ def main():
     for t, x, y in zip(times, a, b):
         im = x.copy()
         for why, mask in judge(x, y):
-            if "empty" in why and t not in auto:
+            sid = [s["id"] for s in f["scene_list"] if s["start"] <= t][-1]
+            if "empty" in why and (t not in auto or sid in photos):
                 continue
             if "presenter" in why and np.median(np.nonzero(mask)[0]) < 1000 and any(0 <= t - p < 2 for p in party):
                 continue  # HYPE MODE confetti flies over the scene for a moment, on purpose
