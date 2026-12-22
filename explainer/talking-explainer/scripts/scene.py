@@ -11,7 +11,8 @@ Every time is in GLOBAL seconds (the word times of src/timing/words.txt). film.j
 
 tones: wh blue, ok green, api orange, bad red, ink black (default wh). "at" = when it appears, "done" = when it is ticked.
 templates (items):
-  hero       1 big round icon + optional 1-2 chips under it           items[0] = the icon; "number" shows big text instead
+  hero       1 big round icon + optional 1-2 chips under it           items[0] = the icon; "number" shows big text instead;
+             no items = headline only, for a HYPE MODE close-up
   versus     2 stacked cards, "note" = a bubble on the card
   chat       window with 2-4 message bubbles ("side": "left" for the AI)      "title" = the window's name
   tiles      hub icon ("hub") + 2-4 tiles that join it, "done" ticks a tile
@@ -31,7 +32,7 @@ from pathlib import Path
 TONE = {"wh": ("#0066CC", "#DCEBFB"), "ok": ("#1B7F37", "#DDF3E2"), "api": ("#B64400", "#FDEBDD"),
         "bad": ("#C4161C", "#FBE1E2"), "ink": ("#1D1D1F", "#E8E8ED")}
 MAX = {"hero": 3, "versus": 2, "chat": 4, "tiles": 4, "checklist": 5, "steps": 3, "result": 3, "strike": 2, "endcard": 0}
-MIN = {"hero": 1, "versus": 2, "chat": 2, "tiles": 2, "checklist": 2, "steps": 2, "result": 1, "strike": 1, "endcard": 0}
+MIN = {"hero": 0, "versus": 2, "chat": 2, "tiles": 2, "checklist": 2, "steps": 2, "result": 1, "strike": 1, "endcard": 0}
 TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
 
 CSS = """
@@ -121,6 +122,8 @@ class Scene:
 
     # ---- templates ----
     def hero(self, items):
+        if not items:
+            return  # headline only: the stage stays free for a close-up
         top, rest = items[0], items[1:]
         a = self.t(top["at"])
         size = 230 if rest else 300

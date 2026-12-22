@@ -43,6 +43,7 @@ Don't compete with the evolution. Become the evolution. Maging DEVEVOLUTIONIST k
 
 | Kategorya | Mga kaya |
 |---|---|
+| 🎙️ **Studio Voice** | Noise cancellation at equalizer: inaalis ang ugong at hangin, dinadagdagan ng bass, linaw at treble ang boses kahit mura ang mic |
 | ✂️ **Pag-cut** | Tinatanggal ang dead air, silence at mga pause; jump cuts; hook sa unang 1–3 segundo |
 | 💬 **Captions** | Word-by-word, animated, sa Tagalog, English o Taglish (faster-whisper, offline) |
 | 🎞️ **Effects** | Punch-in zoom, camera shake, speed ramp, flash, whip at glitch transitions, beat-synced cuts |
@@ -154,7 +155,7 @@ Ipakita muna ang script, tapos ang storyboard bago mag-build.
 **Ang daloy:**
 1. Isusulat ni Claude ang script
 2. I-record mo ang boses mo at ilagay ang MP3 sa `raw/`
-3. Tatanggalin ni Claude ang dead air
+3. Pagagandahin ni Claude ang boses (Studio Voice) at tatanggalin ang dead air
 4. Storyboard, na aaprubahan mo
 5. Build at render
 6. Cover + caption
@@ -163,6 +164,7 @@ Ipakita muna ang script, tapos ang storyboard bago mag-build.
 | Gusto mo | I-prompt |
 |---|---|
 | Captions lang | `Lagyan mo ng Taglish word-by-word captions ang raw/clip.mp4` |
+| Pagandahin ang boses | `Lagyan mo ng Studio Voice ang raw/take.mp3` |
 | Tanggalin ang dead air | `Tanggalin mo ang lahat ng pause at dead air sa raw/take.mp3` |
 | Gawing 9:16 ang 16:9 | `Gawin mong 9:16 ang output/video.mp4 para sa Reels` |
 | Cover lang | `Gawan mo ng 9:16 cover ang output/video.mp4` |
@@ -189,6 +191,7 @@ Kusang ginagamit ni Claude ang mga ito. Nakalista sila para alam mo ang nasa loo
 | Script | Ginagawa | Halimbawa |
 |---|---|---|
 | `jumpcut.py` | Tinatanggal ang silence sa video (jump cuts) | `python scripts/jumpcut.py raw/in.mp4 out.mp4` |
+| `voice.py` | Studio Voice: noise cancellation, equalizer at pantay na lakas ng boses | `python scripts/voice.py raw/take.mp3 raw/take_studio.mp3` |
 | `destutter.py` | Hinahanap at tinatanggal ang utal, inulit na linya at mahabang hininga | `python scripts/destutter.py scan raw/take.mp3`, tapos `python scripts/destutter.py cut raw/take.mp3 raw/take_clean.mp3 --drop 12.3-13.0 --max-pause 0.24` |
 | `deadair.py` | Tinatanggal ang dead air sa audio recording | `python scripts/deadair.py raw/take.mp3 raw/take_clean.mp3 --dry-run` |
 | `captions.py` | Transcription → animated captions (ASS) | `python scripts/captions.py in.mp4 captions.ass --style pop` |

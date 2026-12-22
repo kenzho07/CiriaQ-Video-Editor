@@ -24,9 +24,9 @@ MOODS = {
     "angry":   ("focused", "stomp", "vein", "punch", .24, 1.1, "a problem, 'stop!'"),
     "tired":   ("sleepy", "droop", "zzz", "slide_down", .11, 1.6, "boring, slow, the old way"),
     "think":   ("thinking", "lean", "quest", "hmm", .24, 1.4, "a question, 'paano kung'"),
-    "idea":    ("sparkle", "hop", "bulb", "idea", .34, 1.3, "the solution, 'ito ang sikreto'"),
-    "flex":    ("focused", "lunge", "speed", "whip", .34, 1.1, "power, speed, 'kaya niya'"),
-    "win":     ("sparkle", "spin", "confetti", "tada", .34, 1.5, "done, success, celebration"),
+    "idea":    ("sparkle", "hop", "bulb", "idea", .24, 1.3, "the solution, 'ito ang sikreto'"),
+    "flex":    ("focused", "lunge", "speed", "whip", .26, 1.1, "power, speed, 'kaya niya'"),
+    "win":     ("sparkle", "spin", "confetti", "tada", .28, 1.5, "done, success, celebration"),
     "wink":    ("wink", "lean", "stars", "sparkle", .3, 1.1, "a secret, a joke, the call to follow"),
     "money":   ("sparkle", "hop", "coins", "kaching", .34, 1.3, "income, savings, price"),
     "scared":  ("concerned", "tremble", "sweat", "tremble", .12, 1.3, "danger, risk, 'ingat'"),
@@ -98,7 +98,7 @@ def fx(kind):
         return False, [(v, 104, -548, beat)]
     if kind == "zzz":
         return False, [(text("Z", "#8AB8FF", s), x, y, [(0, 0, 0, -10, .2, 0, ""), (.01 + d, 0, 0, -10, .2, 0, "none"), (.25, 8, -14, 8, 1, 1, "back.out(2)"), (.8, 30, -60, -6, 1.1, 1, "sine.inOut"), (.25, 40, -84, 6, 1, 0, "power1.in")])
-                       for x, y, s, d in ((112, -496, 64, .3), (160, -536, 84, .6), (214, -580, 108, .9))]
+                       for x, y, s, d in ((104, -486, 60, .3), (168, -552, 80, .55), (250, -634, 100, .8))]
     if kind == "bulb":
         b = (f'<g {SHAPE}><path d="M-20 34C-20 14-44 6-44-24A44 44 0 0 1 44-24C44 6 20 14 20 34Z" fill="#FFD60A"/><path d="M-18 34H18V50H-18Z" fill="#D9DEE8"/></g><path d="M-14-20 0-8 14-20" fill="none" {SHAPE}/>'
              + "".join(f'<path d="M{math.cos(a) * 64:.0f} {math.sin(a) * 64 - 16:.0f}L{math.cos(a) * 86:.0f} {math.sin(a) * 86 - 16:.0f}" stroke="#FFC400" stroke-width="9" stroke-linecap="round"/>' for a in [math.pi + i * math.pi / 6 for i in range(7)]))

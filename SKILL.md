@@ -73,13 +73,13 @@ ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_
 ## 3. The pro workflow (follow in order)
 
 1. **Hook (first 1–3 s).** Find the strongest line/shot and move it to the start if the user agrees. Add hook text overlay.
-2. **Rough cut.** Find stutters and repeated lines (`scripts/destutter.py scan`, §Clean up stutters; cut the same spans from the video), then remove silences and filler → `python scripts/jumpcut.py raw/input.mp4 .work/input/01_cut.mp4`.
+2. **Rough cut.** Studio voice first (`scripts/voice.py`, §Studio voice). Find stutters and repeated lines (`scripts/destutter.py scan`, §Clean up stutters; cut the same spans from the video), then remove silences and filler → `python scripts/jumpcut.py .work/input/00_voice.mp4 .work/input/01_cut.mp4`.
 3. **Reframe.** Convert to target aspect (blur-fill or center crop) — see `references/recipes.md` §Reframe.
 4. **Pattern interrupts.** Every 2–4 s something changes: punch-in zoom, b-roll, text, SFX, transition. Alternate zoom levels across jump cuts so cuts feel intentional.
 5. **Effects & transitions** to match the style — `references/recipes.md` §Motion, §Transitions, §Glitch.
 6. **Color.** One grade for the whole video; fix exposure first, then look. §Color.
 7. **Captions.** `python scripts/captions.py .work/input/03.mp4 .work/input/captions.ass --style pop`, then burn in. §Captions.
-8. **Audio: music + SFX are mandatory, not optional.** Clean the voice, build a cue sheet (SFX on every graphic, cut and reveal), pick a music bed, and mix with `scripts/mix.py` (ducking, EQ, -14 LUFS). See §Music & SFX below.
+8. **Audio: music + SFX are mandatory, not optional.** The voice is already clean (step 2); build a cue sheet (SFX on every graphic, cut and reveal), pick a music bed, and mix with `scripts/mix.py` (ducking, EQ, -14 LUFS). See §Music & SFX below.
 9. **Export** with the platform preset into `output/`. §Export.
 10. **9:16 cover (always, unasked)** into `thumbnail/<Video Title>/` with `scripts/featured.py --portrait` (§Thumbnail below; `--frame` with a good video frame when there's no mascot).
 10b. **Social caption, short, + 7 tags (always, right after the cover)** - §Social caption below.
@@ -103,7 +103,19 @@ Work in numbered intermediates in `.work/<source-name>/` so any step can be redo
 - Fonts: `C:/Windows/Fonts/arialbd.ttf`, `ariblk.ttf` (Arial Black), `impact.ttf`. In drawtext write `fontfile='C\:/Windows/Fonts/ariblk.ttf'`.
 - NVIDIA GPU present → fast export with `-c:v h264_nvenc -preset p7 -cq 19` (check `ffmpeg -encoders | grep nvenc`).
 
-## Clean up stutters + repeated lines (every voice recording, before dead air)
+## Studio voice (every voice recording, FIRST step, unasked)
+
+Makes a cheap mic sound like a good one. Run it on every imported voice.
+`python scripts/voice.py <take.mp3> raw/<...>/<name>_studio.mp3` - noise cancellation, quiet pauses, EQ (bass, less mud, clarity,
+treble), softer S, even loudness. A take under 4 min takes seconds; word times do not move. Footage: `voice.py in.mp4 .work/<name>/00_voice.mp4`.
+- Order: **studio voice -> stutters -> dead air -> transcribe**. Everything after works on the `_studio` file; the original stays.
+- Run it ONCE per take. Never stack another denoise/EQ/compressor on it (skip the voice chain in recipes.md and promo-v2 `prep.py`).
+  A short re-recorded line gets its own `voice.py` run before it is spliced in.
+- The `_studio` file is quieter than the raw take, so use `--noise -45` for `destutter.py scan` and `--noise -42` for `deadair.py`.
+- It warns when the take was recorded too loud: that crackle cannot be repaired, tell the user to lower the mic volume.
+- Steady noise (fan, hum, hiss) goes away; sudden noise (dog, horn, other voices) is not proven: point it out, offer a re-record.
+
+## Clean up stutters + repeated lines (every voice recording, after studio voice, before dead air)
 
 Everyone stutters and re-says lines when recording - clean it on every take. Tool: `scripts/destutter.py`.
 A whole-take transcript HIDES stutters (whisper tidies them) - never judge from it.
@@ -213,9 +225,9 @@ Bundled at `explainer/` (from brewed-ops/talking-explainer by Kenneth Villar, MI
 When the user asks for a talking explainer / talking mascot / their own talking character, read and follow
 `explainer/talking-explainer/SKILL.md` exactly - `<skill>` there = `explainer/talking-explainer`, `<kit>` =
 `explainer/explainer-kit`, `<engine>` = `explainer/spatial-film` (all relative to this skill folder).
-- **STEP 0, always, before transcribing:** clean stutters + repeats (§Clean up stutters; its `--max-pause` covers the
+- **STEP 0, always, before transcribing:** studio voice (§Studio voice), then on that `_studio` file clean stutters + repeats (§Clean up stutters; its `--max-pause` covers the
   pauses too). Only when `scan` finds nothing to drop: strip dead air from the user's take with `scripts/deadair.py <take.mp3>
-  raw/<name>_clean.mp3 --noise -30 --min-silence 0.25 --keep 0.12 --from <first word s>` (TIGHT: every pause > 0.25s
+  raw/<name>_clean.mp3 --noise -42 --min-silence 0.25 --keep 0.12 --from <first word s>` (TIGHT: every pause > 0.25s
   -> 0.12s - the user watched a 0.35s-pause film and asked for the pauses gone; head/tail trimmed, crossfaded;
   the original is never touched; `--dry-run` first). Tell the user how many seconds were removed. The clean take
   is the film's clock (`--mp3` to the scaffold). Never tell the user the recording is left uncut.
@@ -232,7 +244,7 @@ When the user asks for a talking explainer / talking mascot / their own talking 
      27s sample: 18 beats, longest gap 2.8s; look.png = the look). Turn it down only when the user asks. Write `src/hype.json`, run `python explainer/spatial-film/scripts/hype.py`,
      then build-presenter.py and scene.py. One mood per beat (`hype.py --list`: enter, closeup, shock, no, angry, tired, think, idea,
      flex, win, wink, money, scared, point) sets expression, body move, comic effect and sound together. Put it on the word that MEANS
-     it, a beat every ~1.5-3 s, `enter` + `closeup` in the hook (stage empty), at most 2 `win` and 3 `shake` per film. A new character
+     it, a beat every ~1.5-3 s, `enter` + `closeup` in the hook (stage empty; a `hero` scene without items = headline only, for a later close-up), one `win` per ~30-40 s and at most 5 scene shakes per film; no hop or jump under a card his head would cover. A new character
      needs `expressions.py <mascot_dir>` once. The voice always stays clearly louder than the sounds.
   4. Captions: `python <te>/build-captions.py` - the APPROVED look (red box on the spoken word, beside the presenter, 2026-12-22).
      On every talking explainer. Do not change its colour, size or place unless the user asks. Keep x 420-920, y 1330-1540 empty.
@@ -268,6 +280,7 @@ CiriaQ (FFmpeg) is the default: fast, local, no API keys. Hand off when the user
 - `scripts/captions.py` — whisper transcription → animated ASS captions (`--selftest` to verify).
 - `scripts/sfx.py` — builds the royalty-free SFX library in `assets/sfx/` (`--list`, `--selftest`).
 - `scripts/music.py` — generates an original, voice-friendly music bed by mood (`--selftest`).
+- `scripts/voice.py` — studio voice: noise cancellation, EQ, de-ess, even loudness; runs first on every take (`--selftest`).
 - `scripts/destutter.py` — stutters, false starts, repeated lines and breaths out of a voice recording (`--selftest`).
 - `scripts/deadair.py` — dead air out of a voice recording (audio only) (`--selftest`).
 - `scripts/featured.py` — cover / thumbnail for every finished video, `--portrait` = 9:16 default (`--selftest`); templates in `templates/featured-image/`.
