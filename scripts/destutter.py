@@ -150,6 +150,8 @@ def cut(a):
         if e2 > s2:
             drops.append((s2, e2))
             print(f"  drop {s2:7.2f} -> {e2:7.2f}  ({e2 - s2:.2f}s)")
+        else:
+            print(f"  WARNING: {part} was NOT cut, it is too short for --snap {a.snap}: run again with --snap 0")
     if a.max_pause:
         gaps = pauses(db, a.max_pause)
         drops += gaps

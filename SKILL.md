@@ -103,6 +103,28 @@ Work in numbered intermediates in `.work/<source-name>/` so any step can be redo
 - Fonts: `C:/Windows/Fonts/arialbd.ttf`, `ariblk.ttf` (Arial Black), `impact.ttf`. In drawtext write `fontfile='C\:/Windows/Fonts/ariblk.ttf'`.
 - NVIDIA GPU present → fast export with `-c:v h264_nvenc -preset p7 -cq 19` (check `ffmpeg -encoders | grep nvenc`).
 
+## Voice Switch (whose voice reads the video: decide it yourself, never make the user set it)
+
+| What the user gave for THIS video | Voice |
+|---|---|
+| a recording in `raw/` | **ElevenLabs OFF**: the user's recording (§Studio voice first) |
+| a script pasted in the prompt, no recording | **ElevenLabs ON**: `scripts/elevenlabs.py` |
+| both | **OFF**: the recording wins; use the script only to correct the captions (`wordcheck.py --script`) |
+| only a topic | write the script, get it approved, then ask once: will they record it, or ElevenLabs? |
+
+- "For THIS video" = match the title / folder / file name. Old takes of other videos in `raw/` never switch it OFF. Unsure = ask.
+- Say in one line which voice was picked and why.
+- **ON:** save the script as `.work/<slug>/script.txt` (one paragraph per scene, an empty line between). Mark words a voice would misread:
+  `{CiriaQ|Siria Kyu}` = shown|read aloud. Then `python scripts/elevenlabs.py .work/<slug>/script.txt .work/<slug>/voice` - free, prints the credits.
+  Show the user the final script + that number and WAIT for their OK. **It costs money: never use `--spend` without it**, and pass
+  exactly the number they approved. An OK is for that script only; a new `--redo` or changed script needs a new one.
+- It writes `vo.mp3` (pauses already short), `vo-words.json`, `vo-transcript.txt`. Skip studio voice, stutters, dead air and `transcribe.py`:
+  give `vo.mp3` to the scaffold (`--mp3`) and copy the two other files into the film's `src/timing/`. Continue at the storyboard.
+- One bad line: `--redo <paragraph number>`, only that paragraph is paid. The film's word times change after it: redo everything timed from them.
+- Any failure (no key, no credits, error) = stop and tell the user. Never swap to another voice on your own.
+- Key and voice: the USER runs `python scripts/elevenlabs.py --setup`. Never ask for the key in chat, never read or print
+  `~/.talking-explainer/elevenlabs.json`. Use only the user's own voice clone or a voice they have the right to use.
+
 ## Studio voice (every voice recording, FIRST step, unasked)
 
 Makes a cheap mic sound like a good one. Run it on every imported voice.
@@ -225,7 +247,8 @@ Bundled at `explainer/` (from brewed-ops/talking-explainer by Kenneth Villar, MI
 When the user asks for a talking explainer / talking mascot / their own talking character, read and follow
 `explainer/talking-explainer/SKILL.md` exactly - `<skill>` there = `explainer/talking-explainer`, `<kit>` =
 `explainer/explainer-kit`, `<engine>` = `explainer/spatial-film` (all relative to this skill folder).
-- **STEP 0, always, before transcribing:** studio voice (§Studio voice), then on that `_studio` file clean stutters + repeats (§Clean up stutters; its `--max-pause` covers the
+- **WHICH VOICE, first of all:** §Voice Switch. ElevenLabs ON = skip STEP 0 and `transcribe.py`.
+- **STEP 0, always, before transcribing the user's recording:** studio voice (§Studio voice), then on that `_studio` file clean stutters + repeats (§Clean up stutters; its `--max-pause` covers the
   pauses too). Only when `scan` finds nothing to drop: strip dead air from the user's take with `scripts/deadair.py <take.mp3>
   raw/<name>_clean.mp3 --noise -42 --min-silence 0.25 --keep 0.12 --from <first word s>` (TIGHT: every pause > 0.25s
   -> 0.12s - the user watched a 0.35s-pause film and asked for the pauses gone; head/tail trimmed, crossfaded;
@@ -281,6 +304,7 @@ CiriaQ (FFmpeg) is the default: fast, local, no API keys. Hand off when the user
 - `scripts/sfx.py` — builds the royalty-free SFX library in `assets/sfx/` (`--list`, `--selftest`).
 - `scripts/music.py` — generates an original, voice-friendly music bed by mood (`--selftest`).
 - `scripts/voice.py` — studio voice: noise cancellation, EQ, de-ess, even loudness; runs first on every take (`--selftest`).
+- `scripts/elevenlabs.py` — Voice Switch: script -> voice + word times through ElevenLabs (paid, needs the user's key; `--selftest` is free).
 - `scripts/destutter.py` — stutters, false starts, repeated lines and breaths out of a voice recording (`--selftest`).
 - `scripts/deadair.py` — dead air out of a voice recording (audio only) (`--selftest`).
 - `scripts/featured.py` — cover / thumbnail for every finished video, `--portrait` = 9:16 default (`--selftest`); templates in `templates/featured-image/`.

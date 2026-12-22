@@ -12,7 +12,7 @@ Uri: [concept na may analogy / step-by-step tutorial ng totoong app o website]
 Haba: [hal. 60-90 seconds]
 Format: 9:16 TikTok/Reels/Shorts (default) [o 16:9 YouTube kung kailangan]
 (Kasama na palagi: 9:16 cover + maikling caption + 7 tags)
-Voiceover: ako ang magre-record ng MP3
+Voiceover: automatic (may recording sa raw/ = boses ko; script ang nasa prompt = ElevenLabs)
 Dapat kasama: [mga punto, numero o facts na gusto mong mabanggit]
 Iwasan: [hal. walang personal info sa screen, huwag banggitin ang X]
 
@@ -25,10 +25,20 @@ Ipakita muna ang script, tapos ang storyboard bago mag-build.
 Gawan mo ako ng talking explainer about [topic] para sa [audience]. Taglish, 60-90 seconds.
 ```
 
+## May script ka na? (ElevenLabs ang magbabasa)
+
+```
+Gawan mo ako ng talking explainer gamit ang script na ito:
+
+[i-paste ang buong script, may blankong linya sa pagitan ng bawat talata]
+```
+
+Claude shows the final script and the credits it needs first. Nothing is paid until you say ok.
+
 ## What happens next
 
 1. Claude writes the script and gives it to you as plain text.
-2. **You record ONE MP3** reading the whole script: quiet room, natural pace, no editing.
+2. **You record ONE MP3** (skip this with ElevenLabs) reading the whole script: quiet room, natural pace, no editing.
    Save it, e.g. `raw/[topic]-vo.mp3`, then say "nandito na yung recording: raw/[topic]-vo.mp3".
 3. Claude shows the storyboard (one scene per paragraph). Reply "ok" or ask for changes.
 4. If your own app or screen will appear, Claude first lists what will be shown so you can check it for privacy.

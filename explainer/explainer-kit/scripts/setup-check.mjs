@@ -141,14 +141,16 @@ if (voiceTxt && !(fs.existsSync(voiceEx) && voiceTxt === fs.readFileSync(voiceEx
 else input('TODO', 'speaking style', '- 5 quick questions, or a 5+ min unscripted recording of you talking');
 input('ASK', 'voiceover', '- an ElevenLabs voice clone (paid plan, Starter or up) OR a decent mic + quiet room to record one take');
 const mascot = path.join(prof, 'mascot');
-if (!fs.existsSync(mascot)) input('OK', 'mascot', 'talking demo (add your own transparent pose PNGs any time)');
+const demo = fs.existsSync(path.join(SKILL, '..', 'talking-explainer', 'assets', 'mascot', 'mouth-fit.json'));
+if (!fs.existsSync(mascot)) input(demo ? 'OK' : 'OPTIONAL', 'mascot', demo ? 'talking demo (add your own transparent pose PNGs any time)' : '- still poses only; a talking explainer uses the talking mascot below');
 else if (fs.existsSync(path.join(mascot, 'manifest.json'))) input('OK', 'mascot', 'yours, prepped');
 else input('TODO', 'mascot', `- yours, not prepped: ${(py || ['python']).join(' ')} ${path.join(SKILL, 'scripts', 'prep-mascot.py')} ${mascot}`);
 const talker = path.join(prof, 'mascot-talking');
 if (fs.existsSync(path.join(SKILL, '..', 'talking-explainer'))) {
   if (fs.existsSync(path.join(talker, 'mouth-fit.json'))) input('OK', 'talking mascot', 'yours, lip-sync fitted');
   else if (fs.existsSync(talker)) input('TODO', 'talking mascot', '- yours, not fitted: cut-sheet + blink-fit + mouth-fit (references/mascot-sheet-prompt.md)');
-  else input('OK', 'talking mascot', 'talking demo (make your own any time: references/mascot-sheet-prompt.md)');
+  else if (demo) input('OK', 'talking mascot', 'talking demo (make your own any time: references/mascot-sheet-prompt.md)');
+  else input('TODO', 'talking mascot', '- none yet, a talking explainer needs one: follow CiriaQ-mascot-prompts.md (about 15 minutes in ChatGPT)');
 }
 if (fs.existsSync(path.join(prof, 'music', 'bed.mp3'))) input('OK', 'music', 'music/bed.mp3');
 else input('OPTIONAL', 'music', '- a track you own the rights to, the HeyGen catalog, or none');

@@ -35,6 +35,10 @@ def spoken(rows, fixes=()):
             a, b, new = out[hit[0]][1], out[hit[-1]][2], f["to"].split()
             step = (b - a) / len(new)
             out[hit[0]:hit[-1] + 1] = [[n, a + i * step, a + (i + 1) * step] for i, n in enumerate(new)]
+        else:
+            near = [f"{w[0]} {w[1]:.2f}-{w[2]:.2f}" for w in out if w[1] < f["e"] + .5 and w[2] > f["s"] - .5]
+            print(f"WARNING: the fix \"{f['to']}\" at {f['s']}-{f['e']} changed nothing; it must cover whole words. "
+                  f"Words there: {', '.join(near) or 'none'}")
     return [(re.sub(r"^[^\w#@]+|[^\w?!%+]+$", "", t).upper(), s, e, t[-1] in ".?!") for t, s, e in out
             if re.search(r"\w", t)]
 

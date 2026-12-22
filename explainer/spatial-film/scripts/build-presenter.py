@@ -120,13 +120,6 @@ for name, g in geo.items():
     for suffix in ([""] + (["-blink"] if g["blink"] else [])):
         imgs.append(f'          <img id="{P}-p-{name}{suffix}" class="{P}-p" src="assets/mascot/poses/{name}{suffix}.png" alt="" '
                     f'style="width:{px(W)}; height:{px(H)}; left:{px(-ax)}; top:{px(-H)};{flip}">')
-fx_html = []
-for i, fx in enumerate(T.get("fx", [])):
-    im = Image.open(M / f"{fx['sprite']}.png")
-    w, h = im.width * fx["scale"], im.height * fx["scale"]
-    fx_html.append(f'        <img id="{P}-fx{i}" class="{P}-p" src="assets/mascot/{fx["sprite"]}.png" alt="" '
-                   f'style="width:{px(w)}; height:{px(h)}; left:{px(fx["dx"] - w / 2)}; top:{px(fx["dy"] - h / 2)};">')
-
 mouth_html = []
 for name, mf in mfit.items():
     g = geo[name]

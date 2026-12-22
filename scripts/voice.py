@@ -144,6 +144,10 @@ def selftest():
     with tempfile.TemporaryDirectory() as d:
         save(y, None, Path(d) / "a.mp3")
         assert abs(len(decode(Path(d) / "a.mp3")) - len(y)) < 0.1 * SR
+        late = Path(d) / "late.mkv"  # a video whose sound starts 0.5 s after the picture
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=32x32:d=3", "-itsoffset", "0.5", "-f", "lavfi",
+                        "-i", "sine=d=2", "-c:v", "libx264", "-c:a", "pcm_s16le", str(late)], check=True)
+        assert abs(np.argmax(np.abs(decode(late)) > 0.01) / SR - 0.5) < 0.03
     print("selftest ok")
 
 

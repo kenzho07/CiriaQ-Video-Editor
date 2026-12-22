@@ -5,7 +5,7 @@ Writes <out_dir>/vo-words.json ([{s, e, text, words:[{w, s, e, p}]}]) and <out_d
 --lang is a Whisper language code (en, tl, es...; "tl" also handles Taglish). --prompt seeds spelling of names/jargon.
 ~1.3x realtime for 'medium' on 12 CPU cores; 82s of narration takes ~2 min.
 """
-import argparse, json, subprocess, tempfile, time
+import argparse, json, subprocess, time
 from pathlib import Path
 from faster_whisper import WhisperModel
 
@@ -15,17 +15,16 @@ ap.add_argument("--lang", default="en"); ap.add_argument("--model", default="med
 ap.add_argument("--prompt", default="")
 a = ap.parse_args()
 out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-wav = Path(tempfile.gettempdir()) / f"kx-{Path(a.src).stem}.wav"
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.src, "-vn", "-ac", "1", "-ar", "16000", str(wav)], check=True)
+raw = subprocess.run(["ffmpeg", "-v", "error", "-i", a.src, "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                     capture_output=True, check=True).stdout
 
 import importlib.util
 HAS_ORT = importlib.util.find_spec("onnxruntime") is not None  # VAD needs onnxruntime (no wheel on py3.15)
 model = WhisperModel(a.model, device="cpu", compute_type="int8")
 t0 = time.time()
-# PyAV >= 15 dropped open(metadata_errors=) that faster-whisper passes - decode the wav with numpy instead
-import wave, numpy as np
-with wave.open(str(wav)) as w:
-    pcm = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+# PyAV >= 15 dropped open(metadata_errors=) that faster-whisper passes - decode with ffmpeg + numpy instead
+import numpy as np
+pcm = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
 segs, info = model.transcribe(pcm, language=a.lang, word_timestamps=True, condition_on_previous_text=False,
                               vad_filter=HAS_ORT, vad_parameters={"min_silence_duration_ms": 300},
                               initial_prompt=a.prompt or None)

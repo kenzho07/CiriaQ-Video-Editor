@@ -21,7 +21,12 @@ SKILL = Path(__file__).resolve().parent.parent
 TPL = SKILL / "templates" / "featured-image" / "featured.html"
 FONT = SKILL / "explainer" / "talking-explainer" / "assets" / "fonts" / "geist-var.woff2"
 CHROME = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-          r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"]
+          r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+          str(Path.home() / r"AppData\Local\Google\Chrome\Application\chrome.exe"),
+          r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+          "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+          "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"]  # Linux: names on PATH
 CODE = '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>'          # lucide code
 TREND = '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>'      # lucide trending-up
 ARROW = '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'                # lucide arrow-right
@@ -87,9 +92,9 @@ def main():
 def make(a):
     a.word_px = a.word_px or (132 if a.portrait else 104)
     W, H = (1080, 1920) if a.portrait else (1280, 720)
-    chrome = next((c for c in CHROME if Path(c).exists()), None)
+    chrome = next(filter(None, map(shutil.which, CHROME)), None)
     if not chrome:
-        sys.exit("no Chrome/Edge found")
+        sys.exit("no Chrome/Edge found: install Google Chrome from https://google.com/chrome")
     out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
         page, shot = Path(td, "featured.html"), Path(td, "shot.png")

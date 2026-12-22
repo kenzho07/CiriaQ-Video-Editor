@@ -24,7 +24,7 @@ init`, `voice.md`, music). Its brand interview sets the presenter's name (`--pre
 skill, asked in the same interview:
 - **The opener and closer lines** in `voice.md`, word for word, with the user's first name (the hook opener is
   "<claim>? Is it true? <name> here, from <brand>... let's break it down.").
-- **The presenter:** the bundled talking demo (a deadpan cartoon guy with glasses), or their own character - see
+- **The presenter:** the bundled talking demo (only if `assets/mascot/` holds one; the public repo has none), or their own character - see
   "Your own talking character" below.
 
 ## Defaults (do not re-ask)
@@ -32,8 +32,8 @@ skill, asked in the same interview:
 - **Narration** in the profile's language, in the user's style from `voice.md`. **On-screen** = short basic English
   (~6 words per headline line). Length is free if the message lands (~150-160 wpm on a natural take).
 - **The user records the take** from the script (their ElevenLabs voice clone or their own mic). Phase 1 hands
-  over the script as paste-ready paragraphs and WAITS for one MP3. Generating it through the API instead
-  (`<engine>/scripts/el-tts.py`, key in env `EL`, never on disk) only when they ask.
+  over the script as paste-ready paragraphs and WAITS for one MP3. When the user pasted the script and gave no
+  recording, the main skill's §Voice Switch makes the voice instead (`scripts/elevenlabs.py`).
 - **Opener = hook first:** open on the topic's most surprising claim as a question, then the opener line from
   `voice.md`. The topic's NAME comes in paragraph 2. Closer = the closer line from `voice.md` + the profile's `cta`.
 - **Concept topics** get ONE everyday analogy told literally (REA: a cafe's secret latte recipe). **"How it works"
@@ -163,14 +163,14 @@ win over every "no captions" line in the templates: scenes never draw captions t
 | `template/src/` | `set-film.py`, `set-presenter.py`, `set-cues.py`, `storyboard-local.py`, `split-headers.py`, `presenter-track.json` - edit the values per film. |
 | `references/example/` | REA: SCRIPT, STORYBOARD, RETIME + a README on what each shows. |
 | `references/workers.md`, `references/real-apps.md` | Worker pairs, prompt template, cap rule, review; the real-apps recipe. |
-| `assets/mascot/` | The talking demo: 9 poses (+ 5 blink variants), 16 faces incl. 6 mouths, 5 fx, mouth patches for 7 poses, manifest + blink-fit + mouth-fit. |
+| `assets/mascot/` | The talking demo, if there is one (none in the public repo): 9 poses (+ 5 blink variants), 16 faces incl. 6 mouths, 5 fx, mouth patches for 7 poses, manifest + blink-fit + mouth-fit. |
 | `assets/fonts/` | Geist + Geist Mono (OFL). |
 
 ## When things go wrong
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Scaffold says the mascot cannot talk | no `mouth-fit.json` in the chosen mascot | run the three fit steps above, or drop `--mascot` for the demo |
+| Scaffold says the mascot cannot talk | no `mouth-fit.json` in the chosen mascot | run the three fit steps above |
 | Mouth patch shows a box / wrong skin | band or window wrong for a new character | re-run blink-fit + mouth-fit with the same `--band`; read `_mouth-review.png` |
 | Mouth misplaced and jumping on every word, dark smears under closed eyes, mouth drawn over a finger | the faces sheet's proportions differ from the pose sheet's (photo-based flat 2D mascot) | `scripts/face-from-pose.py <mascot_dir>` -> read `_face-review.png` -> `build-presenter.py` |
 | A smile replaced by a flat mouth on every blink | blink band reaches the mouth | `blink-fit.py --band 0.36,0.57` (eyes only) |

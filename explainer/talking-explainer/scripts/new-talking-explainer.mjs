@@ -37,8 +37,11 @@ const dir = path.resolve(target || path.join(expandHome(brand.films_dir), name))
 const own = path.join(profileDir(), 'mascot-talking');
 const mascot = flag('--mascot') ? path.resolve(flag('--mascot'))
   : fs.existsSync(path.join(own, 'mouth-fit.json')) ? own : path.join(SKILL, 'assets', 'mascot');
+if (!flag('--mascot') && !fs.existsSync(path.join(mascot, 'mouth-fit.json'))) {
+  die(`no talking mascot yet: make one with CiriaQ-mascot-prompts.md (about 15 minutes in ChatGPT). It goes in ${own}`);
+}
 for (const f of ['manifest.json', 'mouth-fit.json']) {
-  if (!fs.existsSync(path.join(mascot, f))) die(`${mascot} has no ${f} - it cannot talk yet. Run cut-sheet / blink-fit / mouth-fit (explainer-kit/references/mascot-sheet-prompt.md) or drop --mascot to use the demo.`);
+  if (!fs.existsSync(path.join(mascot, f))) die(`${mascot} has no ${f} - it cannot talk yet. Run cut-sheet / blink-fit / mouth-fit (explainer-kit/references/mascot-sheet-prompt.md)`);
 }
 if (fs.existsSync(path.join(profileDir(), 'mascot')) && mascot === path.join(SKILL, 'assets', 'mascot')) {
   console.warn('note: your profile mascot has no mouth shapes, so the bundled talking demo presents this film.');

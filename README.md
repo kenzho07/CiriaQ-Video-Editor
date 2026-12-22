@@ -44,6 +44,7 @@ Don't compete with the evolution. Become the evolution. Maging DEVEVOLUTIONIST k
 | Kategorya | Mga kaya |
 |---|---|
 | 🎙️ **Studio Voice** | Noise cancellation at equalizer: inaalis ang ugong at hangin, dinadagdagan ng bass, linaw at treble ang boses kahit mura ang mic |
+| 🔀 **Voice Switch** | May recording ka? Boses mo ang gagamitin. Script lang? ElevenLabs ang magbabasa. Kusa itong lumilipat (opsyonal, may bayad ang ElevenLabs) |
 | ✂️ **Pag-cut** | Tinatanggal ang dead air, silence at mga pause; jump cuts; hook sa unang 1–3 segundo |
 | 💬 **Captions** | Word-by-word, animated, sa Tagalog, English o Taglish (faster-whisper, offline) |
 | 🎞️ **Effects** | Punch-in zoom, camera shake, speed ramp, flash, whip at glitch transitions, beat-synced cuts |
@@ -150,17 +151,30 @@ Main message: Kaya mong gumawa ng sariling Gmail sa loob ng 5 minuto
 Uri: step-by-step tutorial
 Haba: 60-90 seconds
 Format: 9:16 TikTok/Reels/Shorts
-Voiceover: ako ang magre-record ng MP3
+Voiceover: automatic (may recording sa raw/ = boses ko; script ang nasa prompt = ElevenLabs)
 
 Ipakita muna ang script, tapos ang storyboard bago mag-build.
 ```
 **Ang daloy:**
 1. Isusulat ni Claude ang script
-2. I-record mo ang boses mo at ilagay ang MP3 sa `raw/`
+2. I-record mo ang boses mo at ilagay ang MP3 sa `raw/` (o hayaan ang ElevenLabs, tingnan ang Voice Switch sa ibaba)
 3. Pagagandahin ni Claude ang boses (Studio Voice) at tatanggalin ang dead air
 4. Storyboard, na aaprubahan mo
 5. Build at render
 6. Cover + caption
+
+#### 🔀 Voice Switch: boses mo o ElevenLabs
+| Ang ibinigay mo | Ang babasa |
+|---|---|
+| Recording sa `raw/` | Boses mo (OFF ang ElevenLabs) |
+| Script sa prompt | ElevenLabs (ON) |
+| Pareho | Boses mo |
+
+Isang beses lang ang setup ng ElevenLabs, at kailangan ng sarili mong account at voice ID:
+```powershell
+python "$HOME\.claude\skills\ciriaq-video-editor\scripts\elevenlabs.py" --setup
+```
+Nasa computer mo lang ang API key. **Huwag itong i-paste sa chat.** Ipapakita muna ni Claude ang script at ang credits na kailangan bago gumastos.
 
 ### 5. Iba pang magagamit na prompt
 | Gusto mo | I-prompt |
@@ -194,6 +208,7 @@ Kusang ginagamit ni Claude ang mga ito. Nakalista sila para alam mo ang nasa loo
 |---|---|---|
 | `jumpcut.py` | Tinatanggal ang silence sa video (jump cuts) | `python scripts/jumpcut.py raw/in.mp4 out.mp4` |
 | `voice.py` | Studio Voice: noise cancellation, equalizer at pantay na lakas ng boses | `python scripts/voice.py raw/take.mp3 raw/take_studio.mp3` |
+| `elevenlabs.py` | Voice Switch: script → boses at oras ng bawat salita (ElevenLabs, may bayad) | `python scripts/elevenlabs.py script.txt labas/` (libre, ipinapakita lang ang credits) |
 | `destutter.py` | Hinahanap at tinatanggal ang utal, inulit na linya at mahabang hininga | `python scripts/destutter.py scan raw/take.mp3`, tapos `python scripts/destutter.py cut raw/take.mp3 raw/take_clean.mp3 --drop 12.3-13.0 --max-pause 0.24` |
 | `deadair.py` | Tinatanggal ang dead air sa audio recording | `python scripts/deadair.py raw/take.mp3 raw/take_clean.mp3 --dry-run` |
 | `captions.py` | Transcription → animated captions (ASS) | `python scripts/captions.py in.mp4 captions.ass --style pop` |

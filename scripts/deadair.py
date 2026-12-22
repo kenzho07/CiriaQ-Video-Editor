@@ -22,7 +22,8 @@ XF = 0.015  # crossfade at each cut, seconds
 
 
 def decode(path):
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+    # first_pts/async: sound that starts after the picture, or has gaps, keeps its real time
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-af", f"aresample={SR}:async=1:first_pts=0", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).copy()
 
