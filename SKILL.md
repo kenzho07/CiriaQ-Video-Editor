@@ -1,6 +1,6 @@
 ---
 name: ciriaq-video-editor
-description: CiriaQ Video Editor. Edits videos like a professional short-form/YouTube editor using FFmpeg — jump cuts and silence removal, animated word-by-word captions, punch-in zooms, camera shake, speed ramps, flash/whip/glitch transitions, beat-synced cuts, color grades and LUTs, voice cleanup, music ducking, and platform exports (TikTok, Reels, Shorts, YouTube). Use whenever the user wants to edit, cut, trim, caption, subtitle, color grade, add effects or transitions to, reformat (9:16, 1:1, 16:9), speed up, or export a video, or asks for a "trending", "viral", "pro", "cinematic", "velocity" or "Hormozi-style" edit — even if they only say "ayusin mo tong video" or drop a video file. DEFAULT OUTPUT IS 9:16 VERTICAL (1080x1920) and every finished video ships with a 9:16 cover thumbnail and a short social caption with 7 hashtags. Also makes TALKING EXPLAINERS (no footage needed): a cartoon presenter that lip-syncs to the user's voice, acts in HYPE MODE (14 moods: expressions, big moves, comic effects, cartoon sounds), red active-word captions, poses on cue words, kinetic text, their brand, and PHOTO STORIES (a script + the user's pictures, one per part, with or without the character) with SCENE ART (draws the pictures from the script when there are none) - use for "scene art", "generate mo ako ng images", "photo story", "script plus picture", "talking explainer", "talking mascot", "lip sync explainer", "explainer with a talking character", "make my own talking character", or a portrait/TikTok cut or new voice take of such a film.
+description: CiriaQ Video Editor. Edits videos like a professional short-form/YouTube editor using FFmpeg — jump cuts and silence removal, animated word-by-word captions, punch-in zooms, camera shake, speed ramps, flash/whip/glitch transitions, beat-synced cuts, color grades and LUTs, voice cleanup, music ducking, and platform exports (TikTok, Reels, Shorts, YouTube). Use whenever the user wants to edit, cut, trim, caption, subtitle, color grade, add effects or transitions to, reformat (9:16, 1:1, 16:9), speed up, or export a video, or asks for a "trending", "viral", "pro", "cinematic", "velocity" or "Hormozi-style" edit — even if they only say "ayusin mo tong video" or drop a video file. DEFAULT OUTPUT IS 9:16 VERTICAL (1080x1920) and every finished video ships with a 9:16 cover thumbnail and a short social caption with 7 hashtags. Also makes TALKING EXPLAINERS (no footage needed): a cartoon presenter that lip-syncs to the user's voice, acts in HYPE MODE (14 moods: expressions, big moves, comic effects, cartoon sounds), red active-word captions, poses on cue words, kinetic text, their brand, and PHOTO STORIES (a script + the user's pictures, one per part, with or without the character) with SCENE ART (draws the pictures from the script when there are none), and a calm business look (PRO MODE) - use for "pro mode", "professional explainer", "scene art", "generate mo ako ng images", "photo story", "script plus picture", "talking explainer", "talking mascot", "lip sync explainer", "explainer with a talking character", "make my own talking character", or a portrait/TikTok cut or new voice take of such a film.
 ---
 
 # CiriaQ Video Editor
@@ -274,7 +274,7 @@ When the user asks for a talking explainer / talking mascot / their own talking 
      template can tell. Vary the templates; never the same one twice in a row.
   3. **HYPE MODE - APPROVED DEFAULT for every talking explainer**:
      the mascot's acting + cartoon sounds. Match the intensity of `templates/hype-mode/` (hype.json + scenes.json of the approved
-     27s sample: 18 beats, longest gap 2.8s; look.png = the look). Turn it down only when the user asks. Write `src/hype.json`, run `python explainer/spatial-film/scripts/hype.py`,
+     27s sample: 18 beats, longest gap 2.8s; look.png = the look). Turn it down only when the user asks; "PRO MODE" = §PRO MODE instead. Write `src/hype.json`, run `python explainer/spatial-film/scripts/hype.py`,
      then build-presenter.py and scene.py. One mood per beat (`hype.py --list`: enter, closeup, shock, no, angry, tired, think, idea,
      flex, win, wink, money, scared, point) sets expression, body move, comic effect and sound together. Put it on the word that MEANS
      it, a beat every ~1.5-3 s, `enter` + `closeup` in the hook (stage empty; a `hero` scene without items = headline only, for a later close-up), one `win` per ~30-40 s and at most 5 scene shakes per film; no hop or jump under a card his head would cover. A new character
@@ -321,6 +321,18 @@ picture shows while its paragraph is spoken. **With the mascot by default** (pic
 5. `precheck.py`, look at `precheck.jpg` once, `render-final.mjs`, loudness, cover + caption + 7 tags, as for every talking explainer.
 Pictures only zoom, pan and cut: never promise that a person in a photo will move or talk, and never change what a real person does or looks like.
 
+## PRO MODE (the business look of a talking explainer)
+
+When the user says "PRO MODE" (or asks for a professional / business / client explainer). HYPE MODE stays the default for everything else.
+The mascot is waist-up and only talks, blinks, points and nods; no comic effects, no cartoon sounds. White background, navy + red, a header
+with a progress line, charts that draw themselves, sentence captions beside his head, quiet clicks, corporate music. Look: `templates/pro-mode/look.png`.
+- Build it as a PHOTO STORY (same steps, voice, plan + OK): `src/story.json` with `"look": "pro"` and `"topic": "<short topic>"`; example parts in
+  `templates/pro-mode/story.json`. `photo-story.py` then runs `<te>/pro.py` instead of hype.py, scene.py, build-brand.py and build-captions.py.
+- `beats` are poses, one every ~3-5 s: `["present", "word"]`, `point`, `think`, `thumbs-up`, `idle`. The wave on the end card comes by itself.
+- Extra scene templates: `quote`, `trend`, `kpi`, `bars`, `flow` (format: docstring of `pro.py`). Every template of `scene.py` works too.
+- Headlines state the point, two lines at most, one word in red. A chart keeps its "Sample data" tag unless the script gives real numbers and a source.
+- precheck, render, loudness, cover, caption: as always.
+
 ## SCENE ART (no pictures? draw them from the script)
 
 When a script comes without pictures, or the user says "gawan mo ng larawan / generate images", draw 3-4 pictures yourself: free, no AI
@@ -357,5 +369,5 @@ CiriaQ (FFmpeg) is the default: fast, local, no API keys. Hand off when the user
 - `scripts/scene_art.py` — SCENE ART: draws the pictures of a script without pictures (`--selftest`); examples in `templates/scene-art/`.
 - `scripts/featured.py` — cover / thumbnail for every finished video, `--portrait` = 9:16 default (`--selftest`); templates in `templates/featured-image/`.
 - `explainer/talking-explainer/scripts/` — `scene.py` (scene templates), `build-captions.py` (red active-word captions),
-  `photo-story.py` (script + pictures -> whole film), `expressions.py` (emotion faces -> eye patches), `wordcheck.py` (wrong words), `precheck.py` (check before the render); all but expressions.py have `--selftest`.
+  `photo-story.py` (script + pictures -> whole film), `pro.py` (PRO MODE look), `expressions.py` (emotion faces -> eye patches), `wordcheck.py` (wrong words), `precheck.py` (check before the render); all but expressions.py have `--selftest`.
 - `scripts/mix.py` — voice + timed SFX cues + ducked music → -14 LUFS, optionally muxed onto a video (`--selftest`).

@@ -13,6 +13,11 @@ May 14 na mood ang mascot. Bawat isa ay may sariling ekspresyon, malaking galaw,
 
 ![Mga ekspresyon sa Hype Mode](templates/hype-mode/look.png)
 
+### 💼 PRO MODE: pang-business na itsura
+Kalmado ang mascot, malinis ang background, at kusang gumuguhit ang mga chart. Sabihin lang ang "PRO MODE" sa prompt.
+
+![Itsura ng PRO MODE](templates/pro-mode/look.png)
+
 ### Talking explainer sa 9:16 (TikTok / Reels / Shorts)
 Mga frame mula sa *DEVEVOLUTIONIST*, isang 3-minutong explainer na buong ginawa ng skill na ito. Ang mascot ay nagsasalita at nag-iiba ng pose ayon sa sinasabi, at sumasabay ang mga animation sa bawat salita.
 
@@ -54,6 +59,7 @@ Don't compete with the evolution. Become the evolution. Maging DEVEVOLUTIONIST k
 | 🎵 **Audio** | Sariling background music na walang copyright, 28 SFX, voice cleanup, ducking, -14 LUFS |
 | 🧑‍🏫 **Talking explainer** | Mascot na may lip sync (6 na hugis ng bibig), kumukurap, nagpo-pose, may kinetic text at sarili mong brand |
 | 🔥 **Hype Mode** | 14 na mood ng mascot: gulat, pagod, galit, idea, panalo at iba pa, may kasamang galaw, effect at tunog |
+| 💼 **PRO MODE** | Pang-business: kalmadong mascot, malinis na itsura, charts at dashboard, walang cartoon effects |
 | 🔴 **Pulang captions** | Kusang naiiba ang kulay at lumalaki ang salitang binibigkas, sa tabi ng mascot |
 | 📱 **Format** | **9:16 (1080×1920) ang default.** 16:9 o 1:1 kapag hiningi mo |
 | 🖼️ **Cover** | Awtomatikong 9:16 cover (o 16:9 thumbnail), may 3 pagpipilian sa talking explainer, at sariling folder bawat video |
@@ -254,6 +260,7 @@ python scripts/featured.py --portrait --out "thumbnail/Pamagat ng Video/video_th
 |---|---|
 | `templates/featured-image/` | HTML template ng cover (16:9 at 9:16) |
 | `templates/promo-v2/` | House style ng edit (Remotion motion graphics) |
+| `templates/pro-mode/` | Halimbawa ng PRO MODE: mga eksena at itsura |
 | `templates/hype-mode/` | Halimbawa ng Hype Mode: mga beat, mga scene at itsura |
 | `references/recipes.md` | Mga FFmpeg recipe: reframe, zoom, shake, transitions, glitch, color, captions, export |
 | `assets/sfx/` | 28 SFX na walang copyright |
@@ -285,7 +292,7 @@ Hindi. Read-only ang `raw/`. Lahat ng output ay nasa `output/` at `thumbnail/`, 
 Sabihin mo lang ang "para sa YouTube 16:9" o "square 1:1".
 
 **Puwede bang bawasan ang Hype Mode?**
-Oo. Sabihin mo lang ang "bawasan ang hype" o "walang hype mode".
+Oo. Sabihin mo lang ang "bawasan ang hype" o "walang hype mode". Para sa pang-business na itsura, sabihin ang "PRO MODE".
 
 **Paano ako magkakaroon ng sariling mascot?**
 Gawin mo ito sa ChatGPT gamit ang [`CiriaQ-mascot-prompts.md`](CiriaQ-mascot-prompts.md): tatlong prompt (poses, faces at effects), tapos ibigay mo kay Claude ang 3 larawan. Siya na ang bahala sa paghiwa, pagkurap at lip sync. Puwede mo pang gawing cartoon ang sarili mong litrato.

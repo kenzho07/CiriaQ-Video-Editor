@@ -21,8 +21,8 @@ RED = "#D82D31"
 FONT = Path(__file__).resolve().parent.parent / "assets/fonts/geist-var.woff2"
 
 
-def spoken(rows, fixes=()):
-    """Flat [(TEXT, start, end, ends_sentence)]; "24" "-7" are glued back together, fixes replace spans by time."""
+def glued(rows, fixes=()):
+    """Flat [[text, start, end]]; "24" "-7" are glued back together, fixes replace spans by time."""
     out = []
     for w in (w for r in rows for w in r["words"]):
         t = w["w"].strip()
@@ -40,7 +40,12 @@ def spoken(rows, fixes=()):
             near = [f"{w[0]} {w[1]:.2f}-{w[2]:.2f}" for w in out if w[1] < f["e"] + .5 and w[2] > f["s"] - .5]
             print(f"WARNING: the fix \"{f['to']}\" at {f['s']}-{f['e']} changed nothing; it must cover whole words. "
                   f"Words there: {', '.join(near) or 'none'}")
-    return [(re.sub(r"^[^\w#@]+|[^\w?!%+]+$", "", t).upper(), s, e, t[-1] in ".?!") for t, s, e in out
+    return out
+
+
+def spoken(rows, fixes=()):
+    """[(TEXT, start, end, ends_sentence)] in capitals, without the marks around a word."""
+    return [(re.sub(r"^[^\w#@]+|[^\w?!%+]+$", "", t).upper(), s, e, t[-1] in ".?!") for t, s, e in glued(rows, fixes)
             if re.search(r"\w", t)]
 
 

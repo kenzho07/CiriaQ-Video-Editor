@@ -1,0 +1,156 @@
+{
+ "photos": "<WORKSPACE>/raw/<Episode Name>",
+ "script": "<WORKSPACE>/.work/<slug>/film-script.txt",
+ "mascot": true,
+ "look": "pro",
+ "topic": "LLMOps",
+ "parts": [
+  {
+   "scene": {
+    "template": "quote"
+   },
+   "headline": [
+    [
+     "Gumagana",
+     0.15
+    ],
+    "/",
+    [
+     "ang AI mo!",
+     0.3,
+     "ok"
+    ]
+   ],
+   "beats": []
+  },
+  {
+   "scene": {
+    "template": "kpi",
+    "items": [
+     {
+      "icon": "wallet",
+      "label": "Cost per request",
+      "at": "request",
+      "move": "up",
+      "tone": "bad"
+     },
+     {
+      "icon": "gauge",
+      "label": "Response",
+      "at": "quickly"
+     },
+     {
+      "icon": "bug",
+      "label": "Errors",
+      "at": "errors"
+     },
+     {
+      "icon": "activity",
+      "label": "Quality",
+      "at": "output"
+     }
+    ]
+   },
+   "headline": [
+    [
+     "LLMOps dashboard",
+     "developers"
+    ]
+   ],
+   "beats": [
+    [
+     "present",
+     "request"
+    ]
+   ]
+  },
+  {
+   "scene": {
+    "template": "bars",
+    "items": [
+     {
+      "label": "Lumang prompt",
+      "at": "traces",
+      "done": "token",
+      "share": 0.45
+     },
+     {
+      "label": "Bagong prompt",
+      "note": "Mas maraming tokens",
+      "at": "recent",
+      "done": "increased",
+      "share": 0.95,
+      "tone": "bad"
+     }
+    ]
+   },
+   "headline": [
+    [
+     "Ano ang",
+     "We"
+    ],
+    [
+     "dahilan?",
+     "dashboard",
+     "bad"
+    ]
+   ],
+   "beats": [
+    [
+     "think",
+     "inspect"
+    ],
+    [
+     "point",
+     "recent"
+    ]
+   ]
+  },
+  {
+   "scene": {
+    "template": "flow",
+    "items": [
+     {
+      "icon": "bug",
+      "label": "Test",
+      "note": "Bagong prompt",
+      "at": "test",
+      "done": "prompt"
+     },
+     {
+      "icon": "git-branch",
+      "label": "Compare",
+      "note": "Luma vs. bago",
+      "at": "compare",
+      "done": "results"
+     },
+     {
+      "icon": "rocket",
+      "label": "Deploy",
+      "note": "Pagkatapos i-check",
+      "at": "deploy",
+      "done": "validation"
+     }
+    ]
+   },
+   "beats": [
+    [
+     "thumbs-up",
+     "validation"
+    ]
+   ]
+  },
+  {
+   "end": [
+    "The Next Generation/Developers",
+    "Follow for more tutorials"
+   ],
+   "beats": [
+    [
+     "point",
+     "Software"
+    ]
+   ]
+  }
+ ]
+}

@@ -19,7 +19,9 @@ scene     a part without a picture: any template of scene.py, its "at" / "done" 
 script    paragraphs with an empty line between; its words must be the words of vo-words.json
 headline  as in scene.py, optional: without it the picture gets that room too
 beats     [mood, word, hold] for the presenter (hype.py --list); ignored without a mascot. "closeup" only in a part without a picture
-music     a mood of scripts/music.py (upbeat, corporate, chill, cinematic, energetic); not given = upbeat
+music     a mood of scripts/music.py (upbeat, corporate, chill, cinematic, energetic); not given = upbeat, corporate in PRO MODE
+look      "pro" = PRO MODE (pro.py: calm business look, more scene templates). Add "topic" (header text); beats are then poses:
+          [pose, word], e.g. ["present", "dashboard"] - idle, present, point, think, thumbs-up, wave. Not given = HYPE MODE
 fit       "crop" fills the frame, "whole" shows everything on a blurred copy; not given = whole when a crop would lose over 40%
 """
 import json
@@ -33,6 +35,8 @@ ENGINE, KIT = HERE.parents[1] / "spatial-film/scripts", HERE.parents[1] / "expla
 POSE = {"enter": "celebrate", "think": "think", "wink": "thumbs-up", "flex": "point", "point": "present", "idea": "celebrate",
         "win": "celebrate", "shock": "celebrate", "money": "celebrate"}  # the other moods: idle
 MOVES = ("in", "left", "out", "right")
+CALM = ("idle", "present", "point", "think", "thumbs-up", "wave")
+QUIET = {"whoosh": ("whoosh", .05), "pop": ("click", .1), "ping": ("ping", .08)}  # PRO MODE sounds
 norm = lambda w: re.sub(r"\W", "", w.lower())
 
 
@@ -65,6 +69,23 @@ def space(beats):
             b["at"] = round(end + .01, 2)
         end = b["at"] + sum(b.get("hold", MOODS[b["mood"]][5]) if k[0] == "H" else k[0] for k in ACTS[MOODS[b["mood"]][1]])
     return beats
+
+
+def calm(beats, last, total):
+    """PRO MODE poses: the asked ones, a change after 4 s without any, a wave on the end card."""
+    poses = [[0, "idle"]]
+    for i, b in enumerate(beats):
+        if b["mood"] not in CALM:
+            sys.exit(f"PRO MODE has no pose \"{b['mood']}\" - pick from {', '.join(CALM)}")
+        if b["at"] < poses[-1][0]:
+            sys.exit(f"the pose \"{b['mood']}\" at {b['at']} comes before the one at {poses[-1][0]}")
+        poses.append([b["at"], b["mood"]])
+        t, end = b["at"] + 4, beats[i + 1]["at"] if i + 1 < len(beats) else total
+        while t < end - 1.5:
+            poses.append([round(t, 2), "idle" if poses[-1][1] != "idle" else "present"])
+            t += 4
+    poses = [p for p in poses if p[0] < last + .6] + [[round(last + .7, 2), "wave"]]
+    return [p for i, p in enumerate(poses) if not i or p[1] != poses[i - 1][1]]
 
 
 def when(cue, para):
@@ -109,7 +130,9 @@ def prepare(src, n, box, fit, folder):
 
 def plan(story, paras, root=Path(".")):
     """story.json + timed words -> (film scenes, scenes.json, hype beats, poses, cues, total, report lines)."""
-    parts, mascot = story["parts"], story.get("mascot", True)
+    parts, mascot, pro = story["parts"], story.get("mascot", True), story.get("look") == "pro"
+    if pro and not mascot:
+        sys.exit("PRO MODE needs the mascot")
     if len(parts) != len(paras):
         sys.exit(f"story.json has {len(parts)} parts, the script has {len(paras)} paragraphs - one part per paragraph")
     starts = [0.0] + [round(p[0]["s"] - .14, 2) for p in paras[1:]]
@@ -169,8 +192,10 @@ def plan(story, paras, root=Path(".")):
         for b in part.get("beats", []) if mascot else []:
             at = 0.0 if b[0] == "enter" else round(max(s + .1, (when(b[1], para) if len(b) > 1 else s + .3) - .08), 2)
             beats.append({"at": at, "mood": b[0], **({"hold": b[2]} if len(b) > 2 else {})})
-    if mascot and not beats:
+    if mascot and not pro and not beats:
         sys.exit("a film with the mascot needs beats (story.json), or set \"mascot\": false")
+    if pro:
+        return scenes, specs, [], calm(beats, starts[-1], total), [[c[0], c[1], *QUIET[c[2]]] for c in cues if c[2] in QUIET], total, report
     space(beats)
     poses = [[0, "celebrate"]]
     for i, b in enumerate(beats):
@@ -196,7 +221,7 @@ def main():
     print(f"{total}s, {len(scenes)} scenes, {'with the mascot' if story.get('mascot', True) else 'pictures only'}\n" + "\n".join(report))
     if "--plan" in sys.argv:
         return
-    mascot = story.get("mascot", True)
+    mascot, pro = story.get("mascot", True), story.get("look") == "pro"
     Path("src/timing").mkdir(parents=True, exist_ok=True)
     (Path("src/timing/vo-words.json")).write_bytes((voice / "vo-words.json").read_bytes())
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(voice / "vo.mp3"), "-af", "apad=pad_dur=1", "-b:a", "192k", "assets/audio/vo.mp3"], check=True)
@@ -213,9 +238,14 @@ def main():
     W("film.json", f)
     hype = Path("src/hype.json")
     if mascot:
-        W(hype, beats)
+        hype.unlink(missing_ok=True) if pro else W(hype, beats)
         t = R("src/presenter-track.json")
         t.update(scale=.36, home={"x": 270, "feet": 1640}, enter={"from_x": 270, "at": 0.0, "dur": .1}, poses=poses, mirror=[], fx=[])
+        t.pop("marks", None)
+        if pro:  # waist-up; a small step right on the end card, or his waving hand is cut off
+            end = round(total - scenes[-1][1], 2)
+            t.update(scale=.72, home={"x": 300, "feet": 2255}, enter={"from_x": 300, "at": 0.0, "dur": .1}, bob={**t["bob"], "y": -5, "squash": .004},
+                     marks=[{"at": round(end + .05, 2), "x": 350, "feet": 2255, "dur": .6, "ease": "power2.inOut"}])
         W("src/presenter-track.json", t)
     else:
         hype.unlink(missing_ok=True)
@@ -226,15 +256,19 @@ def main():
         if r.returncode:
             sys.exit(f"{Path(script).name} stopped:\n{(r.stdout + r.stderr).strip()[-900:]}")
         print("  " + (r.stdout.strip().splitlines() or [Path(script).name])[0])
-    run(HERE.parents[2] / "scripts/music.py", "assets/audio/bed.wav", "--duration", total + 3, "--mood", story.get("music", "upbeat"))
+    run(HERE.parents[2] / "scripts/music.py", "assets/audio/bed.wav", "--duration", total + 3, "--mood", story.get("music", "corporate" if pro else "upbeat"))
     run(ENGINE / "bgm-cut.py", "assets/audio/bed.wav", "assets/audio/bgm-edit.wav", "--len", total, "--a", 0, total + 3, "--fade-out", 2.6)
-    run(KIT / "master-audio.py", "--len", total)
+    run(KIT / "master-audio.py", "--len", total, *(["--bed-gain", -13] if pro else []))
     if mascot:
-        run(ENGINE / "hype.py")
+        if not pro:
+            run(ENGINE / "hype.py")
         run(ENGINE / "build-presenter.py")
-    run(HERE / "scene.py")
-    run(KIT / "build-brand.py")
-    run(HERE / "build-captions.py")
+    if pro:
+        run(HERE / "pro.py")
+    else:
+        run(HERE / "scene.py")
+        run(KIT / "build-brand.py")
+        run(HERE / "build-captions.py")
     run(ENGINE / "assemble.py")
 
 
@@ -275,6 +309,9 @@ def selftest():
         assert mixed[1]["s02-scene"]["items"][0] == {"icon": "bot", "at": 3.95, "done": 4.45} and ["s02-scene", 1.09, "pop", .12] in mixed[4]
         alone = plan({**story, "mascot": False}, paras, d)
         assert alone[1]["s01-photo"]["full"] and not alone[2] and any(c[2] == "pop" for c in alone[4])
+        quiet = plan({**story, "look": "pro", "parts": [{**story["parts"][0], "beats": [["point", "mano"]]}, {**story["parts"][1], "beats": []}, {**story["parts"][2], "beats": []}]}, paras, d)
+        assert quiet[3] == [[0, "idle"], [.42, "point"], [4.42, "idle"], [5.56, "wave"]] and not quiet[2] and all(c[2] in ("whoosh", "click", "ping") for c in quiet[4]), quiet[3:5]
+        assert "no pose" in stops(plan, {**story, "look": "pro"}, paras, d)
         assert "one part per" in stops(plan, {**story, "parts": story["parts"][:2]}, paras, d)
         assert "is missing" in stops(plan, {**story, "parts": [{"photo": "x.jpg"}] * 3}, paras, d)
     print("selftest ok")
