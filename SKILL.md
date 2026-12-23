@@ -1,6 +1,6 @@
 ---
 name: ciriaq-video-editor
-description: CiriaQ Video Editor. Edits videos like a professional short-form/YouTube editor using FFmpeg — jump cuts and silence removal, animated word-by-word captions, punch-in zooms, camera shake, speed ramps, flash/whip/glitch transitions, beat-synced cuts, color grades and LUTs, voice cleanup, music ducking, and platform exports (TikTok, Reels, Shorts, YouTube). Use whenever the user wants to edit, cut, trim, caption, subtitle, color grade, add effects or transitions to, reformat (9:16, 1:1, 16:9), speed up, or export a video, or asks for a "trending", "viral", "pro", "cinematic", "velocity" or "Hormozi-style" edit — even if they only say "ayusin mo tong video" or drop a video file. DEFAULT OUTPUT IS 9:16 VERTICAL (1080x1920) and every finished video ships with a 9:16 cover thumbnail and a short social caption with 7 hashtags. Also makes TALKING EXPLAINERS (no footage needed): a cartoon presenter that lip-syncs to the user's voice, acts in HYPE MODE (14 moods: expressions, big moves, comic effects, cartoon sounds), red active-word captions, poses on cue words, kinetic text, their brand, and PHOTO STORIES (a script + the user's pictures, one per part, with or without the character) - use for "photo story", "script plus picture", "talking explainer", "talking mascot", "lip sync explainer", "explainer with a talking character", "make my own talking character", or a portrait/TikTok cut or new voice take of such a film.
+description: CiriaQ Video Editor. Edits videos like a professional short-form/YouTube editor using FFmpeg — jump cuts and silence removal, animated word-by-word captions, punch-in zooms, camera shake, speed ramps, flash/whip/glitch transitions, beat-synced cuts, color grades and LUTs, voice cleanup, music ducking, and platform exports (TikTok, Reels, Shorts, YouTube). Use whenever the user wants to edit, cut, trim, caption, subtitle, color grade, add effects or transitions to, reformat (9:16, 1:1, 16:9), speed up, or export a video, or asks for a "trending", "viral", "pro", "cinematic", "velocity" or "Hormozi-style" edit — even if they only say "ayusin mo tong video" or drop a video file. DEFAULT OUTPUT IS 9:16 VERTICAL (1080x1920) and every finished video ships with a 9:16 cover thumbnail and a short social caption with 7 hashtags. Also makes TALKING EXPLAINERS (no footage needed): a cartoon presenter that lip-syncs to the user's voice, acts in HYPE MODE (14 moods: expressions, big moves, comic effects, cartoon sounds), red active-word captions, poses on cue words, kinetic text, their brand, and PHOTO STORIES (a script + the user's pictures, one per part, with or without the character) with SCENE ART (draws the pictures from the script when there are none) - use for "scene art", "generate mo ako ng images", "photo story", "script plus picture", "talking explainer", "talking mascot", "lip sync explainer", "explainer with a talking character", "make my own talking character", or a portrait/TikTok cut or new voice take of such a film.
 ---
 
 # CiriaQ Video Editor
@@ -12,9 +12,15 @@ You are a senior short-form and YouTube editor. You edit with **FFmpeg** (plus s
 1. **9:16 vertical, 1080x1920** (TikTok / Reels / Shorts) is the default for edits AND talking explainers. Make
    16:9 only when the user asks for YouTube/landscape - then the thumbnail is the 1280x720 one.
 2. After the render, without being asked, deliver all three together:
-   - the **video** in `output/` (or `output/explainers/<slug>/renders/`)
+   - the **video** in `output/` (or `output/explainers/<Episode Name>/renders/`, see 2b)
    - the **9:16 cover**: `scripts/featured.py --portrait` -> `thumbnail/<Video Title>/<name>_thumb_9x16.jpg` (§Thumbnail)
    - the **social caption, short, + exactly 7 hashtags** -> `thumbnail/<Video Title>/<name>_caption.txt`, pasted in the reply (§Social caption)
+2b. **Names + one place.** `<Episode Name>` = `Episode NNN - <Video Title>`: 3 digits, the title before its colon, none of
+   `: ? " / \ | < > *` (e.g. `Episode 011 - Local AI Revolution`). The number comes from the user's script; none there = highest existing one + 1, and say so.
+   - The film folder is `output/explainers/<Episode Name>/`. `--name` and `render-final.mjs` still get a short slug (they break on spaces).
+   - Its `renders/` holds everything the user posts: `<Episode Name>.mp4` (the loudness-corrected final), `<Episode Name>_thumbnail.jpg` (the
+     recommended cover), `<Episode Name>_caption.txt`, and covers A/B/C in `other-covers/`. Move the slug-named render to `.work/<slug>/`, so only one mp4 is left there.
+   - `thumbnail/<Episode Name>/` still gets the covers (featured.py's `--out`). A cover the user moved or picked themself wins: never replace it.
 3. **Tokens are the user's priority:** 60-90s talking explainers, 8-10 scenes from templates (no workers), review contact
    sheets sparingly, cut dead air before building (never rebuild to fix pauses).
 
@@ -278,10 +284,10 @@ When the user asks for a talking explainer / talking mascot / their own talking 
   5. `assemble.py`, then `python <te>/precheck.py --at <fast moments>` BEFORE `render-final.mjs`: exit 1 = fix first, never render.
      Look at its `precheck.jpg` once.
   6. Cover: `scripts/featured.py --portrait --variants covers.json` - 3 covers (different hook, keyword, pose, colour); show
-     `_options.jpg`, recommend one, and deliver that one as `thumbnail/<Video Title>/<name>_thumb_9x16.jpg`.
+     `_options.jpg`, recommend one, and deliver that one, also inside `renders/` (contract 2b).
 - CiriaQ edition: icons are **Lucide** (ISC) - **no credit line** in the video description. Never reintroduce Solar.
 - Setup check: `node explainer/explainer-kit/scripts/setup-check.mjs`. Profile lives in `~/.talking-explainer/profile/`.
-- Films go to `<WORKSPACE>\output\explainers\<slug>\` unless the profile says otherwise; thumbnails go to `thumbnail/<Video Title>/`.
+- Films go to `<WORKSPACE>\output\explainers\<Episode Name>\` unless the profile says otherwise; the cover sits beside the video in `renders/` (contract 2b).
 - **Portrait by default** (§9:16 vertical). **After the render (last steps, unasked):** the 9:16 cover with
   `scripts/featured.py --portrait` (§Thumbnail), then the short caption + 7 tags (§Social caption); hand all three
   over together. Token budget: 60-90s scripts, 8-10 scenes from templates (no workers), review contact sheets sparingly.
@@ -300,11 +306,11 @@ picture shows while its paragraph is spoken. **With the mascot by default** (pic
 
 1. **Match:** pictures sit in `raw/<Video Title>/`, `1.jpg` = paragraph 1 (`2a`, `2b` = two in paragraph 2); the last paragraph (follow)
    needs none. **Look at every picture** (Read). Say so when one does not fit its line, is too small or blurry, or shows private data
-   (passwords, IDs, addresses, other people's names). A missing one = ask, or offer a normal scene; never take pictures from the web unasked.
+   (passwords, IDs, addresses, other people's names). A missing one = §SCENE ART or a normal scene; never take pictures from the web unasked.
 2. **Plan + OK:** §Voice Switch picks the voice. Show a table (line, picture, headline, mascot mood) + the credits, WAIT for the OK.
 3. **Voice** as in §Voice Switch (`--sync` included), into `.work/<slug>/voice/` (`vo.mp3` + `vo-words.json`). A recording: §Studio voice,
    stutters, dead air, transcribe, then put it there under the same two names and write `script.txt` from its transcript.
-4. **Film:** `node explainer/talking-explainer/scripts/new-talking-explainer.mjs <films>/<slug> --name <slug> --mp3 <vo.mp3>`, write
+4. **Film:** `node explainer/talking-explainer/scripts/new-talking-explainer.mjs "<films>/<Episode Name>" --name <slug> --mp3 <vo.mp3>`, write
    `src/story.json` (format: docstring of `<te>/photo-story.py`), then from the film root
    `python <te>/photo-story.py --voice <folder> --plan` (checks the pictures) and the same without `--plan` (builds everything).
    - `focus` = the face or object that must stay in view. A screenshot or a picture with text: `"fit": "whole"`, and no headline over it.
@@ -314,6 +320,20 @@ picture shows while its paragraph is spoken. **With the mascot by default** (pic
    - Beats as in HYPE MODE, one every ~1.5-3 s, but no `closeup` over a picture, and no `tired` under a full checklist (its Zzz covers the last row).
 5. `precheck.py`, look at `precheck.jpg` once, `render-final.mjs`, loudness, cover + caption + 7 tags, as for every talking explainer.
 Pictures only zoom, pan and cut: never promise that a person in a photo will move or talk, and never change what a real person does or looks like.
+
+## SCENE ART (no pictures? draw them from the script)
+
+When a script comes without pictures, or the user says "gawan mo ng larawan / generate images", draw 3-4 pictures yourself: free, no AI
+image service, no copyright problem. They are clean drawn screens and diagrams, never photos: say so, and never call them real recordings.
+
+1. **Pick** the 3-4 parts a viewer must SEE: the demo input, the analysis, the result, the pipeline. The other parts stay `"scene"` templates.
+2. **Draw** `.work/<slug>/art/1.html`, `2.html`...: only what goes inside `<body>`, 1880x1496. Start from the closest one in
+   `templates/scene-art/` (`1-upload-demo`, `2-pipeline`, `3-detection`, `4-report`) and redraw it for THIS script: another object, layout
+   and colours, not only other words. Classes and the `{{icon size colour}}` form: docstring of `scripts/scene_art.py`.
+   Text 46 px or bigger, few words, Taglish as in the script. Only facts the script says; a sample result is labelled as possible or sample. No real logos, names or faces.
+3. **Shoot:** `python scripts/scene_art.py .work/<slug>/art "raw/<Episode Name>"`, then look at `sheet.jpg` once: spelling, boxes on the
+   right thing, nothing cut off. It needs a minute or two; run it beside the voice step.
+4. Use them as a PHOTO STORY with `"fit": "whole"` and no headline.
 
 ## Other installed skills — when to hand off
 
@@ -334,6 +354,7 @@ CiriaQ (FFmpeg) is the default: fast, local, no API keys. Hand off when the user
 - `scripts/elevenlabs.py` — Voice Switch: script -> voice + word times through ElevenLabs (paid, needs the user's key; `--selftest` is free).
 - `scripts/destutter.py` — stutters, false starts, repeated lines and breaths out of a voice recording (`--selftest`).
 - `scripts/deadair.py` — dead air out of a voice recording (audio only) (`--selftest`).
+- `scripts/scene_art.py` — SCENE ART: draws the pictures of a script without pictures (`--selftest`); examples in `templates/scene-art/`.
 - `scripts/featured.py` — cover / thumbnail for every finished video, `--portrait` = 9:16 default (`--selftest`); templates in `templates/featured-image/`.
 - `explainer/talking-explainer/scripts/` — `scene.py` (scene templates), `build-captions.py` (red active-word captions),
   `photo-story.py` (script + pictures -> whole film), `expressions.py` (emotion faces -> eye patches), `wordcheck.py` (wrong words), `precheck.py` (check before the render); all but expressions.py have `--selftest`.

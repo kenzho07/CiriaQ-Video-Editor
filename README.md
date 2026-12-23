@@ -46,6 +46,7 @@ Don't compete with the evolution. Become the evolution. Maging DEVEVOLUTIONIST k
 | 🎙️ **Studio Voice** | Noise cancellation at equalizer: inaalis ang ugong at hangin, dinadagdagan ng bass, linaw at treble ang boses kahit mura ang mic |
 | 🔀 **Voice Switch** | May recording ka? Boses mo ang gagamitin. Script lang? ElevenLabs ang magbabasa. Kusa itong lumilipat (opsyonal, may bayad ang ElevenLabs) |
 | 🖼️ **PHOTO STORY** | Script + sarili mong mga larawan. Lalabas ang bawat larawan habang binabanggit ang linya nito, may mascot o wala |
+| 🎨 **SCENE ART** | Script lang, walang larawan? Iguguhit ni Claude ang 3-4 na larawan mula sa script. Libre, walang AI image service |
 | ✂️ **Pag-cut** | Tinatanggal ang dead air, silence at mga pause; jump cuts; hook sa unang 1–3 segundo |
 | 💬 **Captions** | Word-by-word, animated, sa Tagalog, English o Taglish (faster-whisper, offline) |
 | 🎞️ **Effects** | Punch-in zoom, camera shake, speed ramp, flash, whip at glitch transitions, beat-synced cuts |
