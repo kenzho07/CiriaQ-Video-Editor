@@ -51,7 +51,7 @@ def snap(folder, times, version, out):
     shutil.rmtree(out, ignore_errors=True)
     r = subprocess.run(f'npx --yes hyperframes@{version} snapshot "{folder}" --at {",".join(map(str, times))} --no-end --describe false -o "{out}"',
                        shell=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    pics = sorted(out.glob("frame-*.png"))
+    pics = sorted(out.glob("frame-*.png"), key=lambda p: int(p.name.split("-")[1]))  # frame-100 comes after frame-99
     if len(pics) != len(times):
         sys.exit(f"snapshot gave {len(pics)} of {len(times)} frames:\n{(r.stdout + r.stderr)[-800:]}")
     return [np.asarray(Image.open(p).convert("RGB").resize((W, H))) for p in pics]
