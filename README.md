@@ -18,6 +18,11 @@ Kalmado ang mascot, malinis ang background, at kusang gumuguhit ang mga chart. S
 
 ![Itsura ng PRO MODE](templates/pro-mode/look.png)
 
+### 🛒 AFFILIATE PRO: video para sa product mo
+Ibigay ang mga photo, description at link ng product, at sabihin ang "Affiliate Pro". Itinuturo ng mga label ang totoong parte ng product. Nasa caption lang ang link. (Naka-blur ang mga photo sa halimbawang ito.)
+
+![Itsura ng AFFILIATE PRO](templates/affiliate-pro/look.png)
+
 ### Talking explainer sa 9:16 (TikTok / Reels / Shorts)
 Mga frame mula sa *DEVEVOLUTIONIST*, isang 3-minutong explainer na buong ginawa ng skill na ito. Ang mascot ay nagsasalita at nag-iiba ng pose ayon sa sinasabi, at sumasabay ang mga animation sa bawat salita.
 
@@ -60,6 +65,7 @@ Don't compete with the evolution. Become the evolution. Maging DEVEVOLUTIONIST k
 | 🧑‍🏫 **Talking explainer** | Mascot na may lip sync (6 na hugis ng bibig), kumukurap, nagpo-pose, may kinetic text at sarili mong brand |
 | 🔥 **Hype Mode** | 14 na mood ng mascot: gulat, pagod, galit, idea, panalo at iba pa, may kasamang galaw, effect at tunog |
 | 💼 **PRO MODE** | Pang-business: kalmadong mascot, malinis na itsura, charts at dashboard, walang cartoon effects |
+| 🛒 **AFFILIATE PRO** | Product video mula sa mga photo at link: madilim na tech look, mga label sa parte ng product, specs at tapat na hatol |
 | 🔴 **Pulang captions** | Kusang naiiba ang kulay at lumalaki ang salitang binibigkas, sa tabi ng mascot |
 | 📱 **Format** | **9:16 (1080×1920) ang default.** 16:9 o 1:1 kapag hiningi mo |
 | 🖼️ **Cover** | Awtomatikong 9:16 cover (o 16:9 thumbnail), may 3 pagpipilian sa talking explainer, at sariling folder bawat video |
@@ -250,6 +256,7 @@ python scripts/featured.py --portrait --out "thumbnail/Pamagat ng Video/video_th
 | `hype.py` | HYPE MODE: isang mood bawat beat (ekspresyon, galaw, effect at tunog) |
 | `expressions.py` | Inilalapat ang 8 ekspresyon ng mascot mo sa lahat ng pose |
 | `scene.py` | 9 na handang scene template (hero, versus, chat, checklist, end card at iba pa) |
+| `affiliate.py` | AFFILIATE PRO: mga eksena ng product video, at ang mascot + product para sa cover |
 | `build-captions.py` | Pulang captions na sumasabay sa boses |
 | `wordcheck.py` | Hinahanap ang mga salitang mali ang dinig ng transcription |
 | `precheck.py` | Tinitingnan bago mag-render kung may natatakpan, bakante o nawawalang tunog |
@@ -261,6 +268,7 @@ python scripts/featured.py --portrait --out "thumbnail/Pamagat ng Video/video_th
 | `templates/featured-image/` | HTML template ng cover (16:9 at 9:16) |
 | `templates/promo-v2/` | House style ng edit (Remotion motion graphics) |
 | `templates/pro-mode/` | Halimbawa ng PRO MODE: mga eksena at itsura |
+| `templates/affiliate-pro/` | Halimbawa ng AFFILIATE PRO: mga eksena at itsura |
 | `templates/hype-mode/` | Halimbawa ng Hype Mode: mga beat, mga scene at itsura |
 | `references/recipes.md` | Mga FFmpeg recipe: reframe, zoom, shake, transitions, glitch, color, captions, export |
 | `assets/sfx/` | 28 SFX na walang copyright |

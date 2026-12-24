@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scene as S  # noqa: E402
 
 NAVY, RED, GREEN, GREY, LINE = "#0B1530", "#C9252A", "#1B6E3C", "#566079", "#DCE1EA"
+ON, OFF = f"color: '{RED}'", f"color: '{NAVY}'"  # caption word: spoken, not spoken
 EXTRA = {"quote": (0, 0), "trend": (1, 1), "kpi": (2, 4), "bars": (2, 2), "flow": (2, 5)}
 CSS = f"""
 #root {{ color: {NAVY}; }}
@@ -188,11 +189,11 @@ def captions(words, total):
         a, z = max(0, g[0][1] - .05), min(gs[n + 1][0][1] - .05 if n + 1 < len(gs) else total, g[-1][2] + .5)
         js.append(f"tl.set('#mc{n}', {{ opacity: 1 }}, {a:.3f}); tl.set('#mc{n}', {{ opacity: 0 }}, {z:.3f});")
         for i, w in enumerate(g):
-            js.append(f"tl.set('#mc{n}-{i}', {{ color: '{RED}' }}, {max(a, w[1] - .03):.3f});")
+            js.append(f"tl.set('#mc{n}-{i}', {{ {ON} }}, {max(a, w[1] - .03):.3f});")
             if i + 1 < len(g):
-                js.append(f"tl.set('#mc{n}-{i}', {{ color: '{NAVY}' }}, {g[i + 1][1] - .03:.3f});")
+                js.append(f"tl.set('#mc{n}-{i}', {{ {OFF} }}, {g[i + 1][1] - .03:.3f});")
     overlay("m-captions", total, f""".cg {{ position: absolute; left: 540px; top: 1085px; width: 480px; height: 250px; display: flex; flex-wrap: wrap; gap: 0 .24em; align-content: center; opacity: 0;
-  font: 700 58px/1.16 'Geist', sans-serif; letter-spacing: -.03em; color: {NAVY}; }}""", "\n".join(html), "\n  ".join(js))
+  font: 700 58px/1.16 'Geist', sans-serif; letter-spacing: -.03em; color: {NAVY}; }} .cg span {{ border-radius: 12px; padding: 0 .1em; margin: 0 -.1em; }}""", "\n".join(html), "\n  ".join(js))
     return len(gs)
 
 
@@ -211,11 +212,17 @@ def main():
     f, specs, story = R("film.json"), R("src/scenes.json"), R("src/story.json")
     if Path("src/hype.json").exists():
         sys.exit("src/hype.json is HYPE MODE - a PRO MODE film has none; build it with photo-story.py")
-    style()
+    make = Pro
+    if story["look"] == "affiliate":
+        import affiliate
+        affiliate.style()
+        make = affiliate.Affiliate
+    else:
+        style()
     icons, t = S.load_icons(Path("references/icons-lucide.html")), 0.0
     last = f["scenes"][-1][0]
     for sid, d in f["scenes"]:  # photo-story films: 60 bpm, 1 beat per bar, so bars are seconds
-        Path("compositions", f"{sid}.html").write_text(Pro(sid, specs[sid], round(t, 4), d, icons).build(sid == last), encoding="utf-8")
+        Path("compositions", f"{sid}.html").write_text(make(sid, specs[sid], round(t, 4), d, icons).build(sid == last), encoding="utf-8")
         t += d
     total = round(t, 4)
     p = Path("compositions/m-presenter.html")
@@ -250,4 +257,5 @@ def selftest():
 
 
 if __name__ == "__main__":
-    selftest() if "--selftest" in sys.argv else main()
+    import pro  # affiliate.py recolours this same module
+    pro.selftest() if "--selftest" in sys.argv else pro.main()

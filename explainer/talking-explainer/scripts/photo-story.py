@@ -20,7 +20,8 @@ script    paragraphs with an empty line between; its words must be the words of 
 headline  as in scene.py, optional: without it the picture gets that room too
 beats     [mood, word, hold] for the presenter (hype.py --list); ignored without a mascot. "closeup" only in a part without a picture
 music     a mood of scripts/music.py (upbeat, corporate, chill, cinematic, energetic); not given = upbeat, corporate in PRO MODE
-look      "pro" = PRO MODE (pro.py: calm business look, more scene templates). Add "topic" (header text); beats are then poses:
+look      "affiliate" = AFFILIATE PRO (affiliate.py: dark product look, photos with pins), else as "pro".
+          "pro" = PRO MODE (pro.py: calm business look, more scene templates). Add "topic" (header text); beats are then poses:
           [pose, word], e.g. ["present", "dashboard"] - idle, present, point, think, thumbs-up, wave. Not given = HYPE MODE
 fit       "crop" fills the frame, "whole" shows everything on a blurred copy; not given = whole when a crop would lose over 40%
 """
@@ -130,7 +131,7 @@ def prepare(src, n, box, fit, folder):
 
 def plan(story, paras, root=Path(".")):
     """story.json + timed words -> (film scenes, scenes.json, hype beats, poses, cues, total, report lines)."""
-    parts, mascot, pro = story["parts"], story.get("mascot", True), story.get("look") == "pro"
+    parts, mascot, pro = story["parts"], story.get("mascot", True), story.get("look") in ("pro", "affiliate")
     if pro and not mascot:
         sys.exit("PRO MODE needs the mascot")
     if len(parts) != len(paras):
@@ -163,6 +164,19 @@ def plan(story, paras, root=Path(".")):
                 cues.append([sid, round(it["at"] - s, 2), "pop", .12])
                 if "done" in it:
                     cues.append([sid, round(it["done"] - s, 2), "ping", .12])
+            for ph in spec.get("photos", []):  # AFFILIATE PRO: product photos with pins
+                n += 1
+                src, _, note = prepare(Path(story["photos"], ph["src"]), n, (460, 520) if spec["template"] == "swap" else (960, 520), "crop", folder)
+                ph.update(src=src, at=at(ph.pop("on")))
+                report.append(f"{ph['at']:6.2f}s  {Path(src).name}  {'; '.join(note)}")
+                cues.append([sid, round(ph["at"] - s, 2), "whoosh", .13])
+                for pin in ph.get("pins", []):
+                    pin["at"] = at(pin["at"])
+                    cues.append([sid, round(pin["at"] - s, 2), "pop", .14])
+            for k in ("result", "ask", "button", "meter"):
+                if isinstance(spec.get(k), dict):
+                    spec[k]["at"] = at(spec[k]["at"])
+                    cues.append([sid, round(spec[k]["at"] - s, 2), "ping", .14])
             if "zoom" in spec:
                 spec["zoom"] = at(spec["zoom"])
             specs[sid] = {**spec, **({"headline": head} if head else {})}
@@ -221,7 +235,7 @@ def main():
     print(f"{total}s, {len(scenes)} scenes, {'with the mascot' if story.get('mascot', True) else 'pictures only'}\n" + "\n".join(report))
     if "--plan" in sys.argv:
         return
-    mascot, pro = story.get("mascot", True), story.get("look") == "pro"
+    mascot, pro = story.get("mascot", True), story.get("look") in ("pro", "affiliate")
     Path("src/timing").mkdir(parents=True, exist_ok=True)
     (Path("src/timing/vo-words.json")).write_bytes((voice / "vo-words.json").read_bytes())
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(voice / "vo.mp3"), "-af", "apad=pad_dur=1", "-b:a", "192k", "assets/audio/vo.mp3"], check=True)

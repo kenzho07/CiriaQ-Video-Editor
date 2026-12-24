@@ -22,9 +22,14 @@ W, H = 1080, 1920
 OUT = Path(".hyperframes/work/precheck")
 
 
+DARK = False  # AFFILIATE PRO: light text on a dark stage
+
+
 def ink(im):
     """Text, icons and coloured shapes; not white cards, soft shadows or the grey ground."""
     a = im.astype(np.int16)
+    if DARK:
+        return (a.mean(2) > 110) | ((a.max(2) - a.min(2)) > 90)
     return (a.mean(2) < 170) | ((a.max(2) - a.min(2)) > 60)
 
 
@@ -32,7 +37,7 @@ def judge(full, bare):
     """[(problem, pixel mask)] for one moment: full = with overlays, bare = scenes only."""
     k, overlay, out = ink(bare), np.abs(full.astype(np.int16) - bare).max(2) > 40, []
     hit = k & overlay
-    if hit.sum() > 250:
+    if hit.sum() > (800 if DARK else 250):  # dark: the thin edges of pins on a photo differ a little, that is no cover
         ys, xs = np.nonzero(hit)
         x, y = int(np.median(xs)), int(np.median(ys))
         who = "logo" if y < 250 else "presenter" if x < 420 or y < 1300 else "captions"
@@ -58,8 +63,11 @@ def snap(folder, times, version, out):
 
 
 def main():
+    global DARK
     from film import load
     f = load()
+    sj = Path("src/story.json")
+    DARK = sj.exists() and json.loads(sj.read_text(encoding="utf-8")).get("look") == "affiliate"
     if f["width"] != W or f["height"] != H:
         sys.exit("precheck knows the 1080x1920 layout only")
     bad, total = [], f["total"]
@@ -104,7 +112,7 @@ def main():
     shutil.copytree("assets", bare / "assets", ignore=shutil.ignore_patterns("audio"))
     shutil.copytree("compositions", bare / "compositions", ignore=shutil.ignore_patterns("m-*"))
     for p in (bare / "assets/photos").glob("*"):  # a photo is no text: only what lies on top of it must stay free
-        Image.new("RGB", Image.open(p).size, (238, 238, 240)).save(p)
+        Image.new("RGB", Image.open(p).size, (20, 27, 39) if DARK else (238, 238, 240)).save(p)
     photos = {p.stem for p in (bare / "compositions").glob("*.html") if "assets/photos/" in p.read_text(encoding="utf-8")}
     page = re.sub(r'\n[^\n]*<div id="m-[^\n]*</div>', "", idx)
     (bare / "index.html").write_text(re.sub(r"\n[^\n]*<audio [^\n]*</audio>", "", page), encoding="utf-8")

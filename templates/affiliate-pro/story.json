@@ -1,0 +1,342 @@
+{
+ "photos": "<WORKSPACE>/raw/Affiliate Pro/<Name>",
+ "script": "<WORKSPACE>/.work/<slug>/script.txt",
+ "mascot": true,
+ "look": "affiliate",
+ "topic": "Affiliate video",
+ "music": "upbeat",
+ "parts": [
+  {
+   "scene": {
+    "template": "swap",
+    "items": [
+     {
+      "icon": "plug",
+      "label": "Charger",
+      "at": 0.15,
+      "done": "Paano"
+     },
+     {
+      "icon": "cable",
+      "label": "Cable",
+      "at": "cable",
+      "done": "kung"
+     },
+     {
+      "icon": "battery-charging",
+      "label": "Power bank",
+      "at": "power",
+      "done": "isa"
+     }
+    ],
+    "result": {
+     "label": "Isa na lang?",
+     "at": "na"
+    },
+    "photos": [
+     {
+      "src": "crop-hero.jpg",
+      "on": 0.15
+     }
+    ]
+   },
+   "headline": [
+    [
+     "Tatlo",
+     0.12
+    ],
+    [
+     "pa rin",
+     0.25
+    ],
+    "/",
+    [
+     "ang",
+     0.4
+    ],
+    [
+     "dala mo?",
+     0.5,
+     "bad"
+    ]
+   ],
+   "beats": [
+    [
+     "think",
+     "Tatlo"
+    ],
+    [
+     "point",
+     "Paano"
+    ]
+   ]
+  },
+  {
+   "scene": {
+    "template": "xray",
+    "photos": [
+     {
+      "src": "crop-magnet.jpg",
+      "on": "Ito",
+      "pins": [
+       {
+        "label": "Saksakan",
+        "at": "saksakan",
+        "x": 60,
+        "y": 76,
+        "lx": 42,
+        "ly": 91
+       },
+       {
+        "label": "Cable",
+        "at": "cable",
+        "x": 82,
+        "y": 92,
+        "lx": 88,
+        "ly": 70
+       }
+      ]
+     }
+    ]
+   },
+   "headline": [
+    [
+     "Ito mismo",
+     "Ito"
+    ],
+    "/",
+    [
+     "ang ginagamit ko",
+     "ginagamit",
+     "ok"
+    ]
+   ],
+   "beats": [
+    [
+     "thumbs-up",
+     "ginagamit"
+    ],
+    [
+     "present",
+     "May"
+    ],
+    [
+     "idle",
+     "nakakabit"
+    ]
+   ]
+  },
+  {
+   "scene": {
+    "template": "xray",
+    "photos": [
+     {
+      "src": "crop-wall.jpg",
+      "on": "Una",
+      "label": "1. Charger na siya",
+      "pins": [
+       {
+        "label": "Nakasaksak sa pader",
+        "at": "pader",
+        "x": 17,
+        "y": 40,
+        "lx": 72,
+        "ly": 60
+       }
+      ]
+     },
+     {
+      "src": "crop-cable.jpg",
+      "on": "Pangalawa",
+      "label": "2. May cable na",
+      "pins": [
+       {
+        "label": "Type-C",
+        "at": "Type",
+        "x": 54,
+        "y": 36,
+        "lx": 82,
+        "ly": 30
+       },
+       {
+        "label": "Lightning",
+        "at": "Lightning",
+        "x": 47,
+        "y": 63,
+        "lx": 22,
+        "ly": 76
+       }
+      ]
+     },
+     {
+      "src": "crop-magnet.jpg",
+      "on": "Pangatlo",
+      "label": "3. May magnet",
+      "pins": [
+       {
+        "label": "Wireless charging",
+        "at": "wireless",
+        "x": 37,
+        "y": 64,
+        "lx": 34,
+        "ly": 91
+       }
+      ]
+     }
+    ]
+   },
+   "headline": [
+    [
+     "Tatlong gamit,",
+     "Una"
+    ],
+    "/",
+    [
+     "iisang katawan",
+     "isaksak",
+     "ok"
+    ]
+   ],
+   "beats": [
+    [
+     "present",
+     "Una"
+    ],
+    [
+     "point",
+     "Pangalawa"
+    ],
+    [
+     "thumbs-up",
+     "iPhone"
+    ],
+    [
+     "present",
+     "Pangatlo"
+    ]
+   ]
+  },
+  {
+   "scene": {
+    "template": "specs",
+    "items": [
+     {
+      "number": "35W",
+      "label": "Fast charging",
+      "at": "35"
+     },
+     {
+      "number": "30,000 mAh",
+      "label": "Pinakamalaking/version",
+      "at": "30,000"
+     }
+    ],
+    "tag": "Hanggang, ayon sa seller"
+   },
+   "headline": [
+    [
+     "Ang specs,",
+     "Ayon"
+    ],
+    "/",
+    [
+     "sa madaling salita",
+     "sa",
+     "ok"
+    ]
+   ],
+   "beats": [
+    [
+     "point",
+     "35"
+    ],
+    [
+     "present",
+     "30,000"
+    ]
+   ]
+  },
+  {
+   "scene": {
+    "template": "verdict",
+    "items": [
+     {
+      "icon": "heart",
+      "label": "Pinakagusto ko",
+      "note": "Isa na lang ang dadalhin",
+      "at": "pinakagusto"
+     },
+     {
+      "icon": "users",
+      "label": "Bagay sa laging nasa labas",
+      "note": "Students, freelancers, IT",
+      "at": "Bagay"
+     }
+    ],
+    "meter": {
+     "label": "Bago lumipad",
+     "unit": "Wh",
+     "limit_label": "Hanggang 100 Wh, walang approval",
+     "limit": 100,
+     "value": 111,
+     "at": "nag-e"
+    }
+   },
+   "headline": [
+    [
+     "Para sa iyo",
+     "Ang"
+    ],
+    [
+     "ba ito?",
+     "pinakagusto",
+     "ok"
+    ]
+   ],
+   "beats": [
+    [
+     "thumbs-up",
+     "pinakagusto"
+    ],
+    [
+     "present",
+     "Bagay"
+    ],
+    [
+     "think",
+     "Pero"
+    ],
+    [
+     "point",
+     "tandaan"
+    ],
+    [
+     "idle",
+     "kaya"
+    ]
+   ]
+  },
+  {
+   "scene": {
+    "template": "cta",
+    "ask": {
+     "icon": "message-circle",
+     "label": "Ilang gadget/ang dala mo?",
+     "at": "ilang"
+    },
+    "button": {
+     "label": "Nasa caption ang link",
+     "at": "Nasa"
+    }
+   },
+   "headline": [
+    [
+     "Ikaw naman!",
+     "Ikaw",
+     "ok"
+    ]
+   ],
+   "beats": []
+  }
+ ]
+}
